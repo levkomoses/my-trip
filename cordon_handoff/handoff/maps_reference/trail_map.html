@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מפת מסלולי הליכה — קורדון וסביבתה</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+  :root{
+    --paper:#F6F3EA;
+    --ink:#1B4332;
+    --ink-soft:#2D5A45;
+    --stone:#8D8B85;
+    --line:#D8D2C2;
+    --peak:#C1502E;
+    --lake:#2E6E8E;
+    --card:#FFFFFF;
+    --shadow: 0 4px 18px rgba(27,67,50,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;font-family:'Segoe UI', Arial, sans-serif;background:var(--paper);color:var(--ink);}
+  #app{display:flex;flex-direction:column;height:100%;}
+
+  header{
+    position:relative;
+    padding:10px 18px 9px;
+    background:var(--ink);
+    color:var(--paper);
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+  header .contours{
+    position:absolute; inset:0; opacity:0.16; pointer-events:none;
+  }
+  header h1{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-weight:900;
+    font-size:1.15rem;
+    margin:0 0 1px;
+    position:relative;
+  }
+  header p{
+    margin:0;
+    font-size:0.74rem;
+    color:#CFE3D6;
+    position:relative;
+  }
+
+  #main{flex:1 1 auto; display:flex; min-height:0;}
+  #sidebar{
+    width:190px; flex:0 0 190px;
+    background:var(--card);
+    border-left:1px solid var(--line);
+    overflow-y:auto;
+    padding:10px 12px;
+  }
+  #map{flex:1 1 auto;}
+
+  .section-title{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-weight:700;
+    font-size:0.8rem;
+    color:var(--ink);
+    margin:0 0 6px;
+    padding-bottom:4px;
+    border-bottom:2px solid var(--line);
+  }
+  .filter-group{margin-bottom:12px;}
+
+  .chip-row{display:flex; gap:5px; margin-bottom:8px;}
+  .chip{
+    flex:1; text-align:center; cursor:pointer; user-select:none;
+    padding:5px 3px; border-radius:7px; font-size:0.68rem; font-weight:600;
+    border:1.5px solid var(--line); background:var(--paper); color:var(--ink);
+    transition:all .15s;
+  }
+  .chip.active.easy{background:#DCEEE1; border-color:#4C9A6E; color:#1B4332;}
+  .chip.active.moderate{background:#F6DFCF; border-color:#C1502E; color:#7A2E12;}
+  .chip:hover{filter:brightness(0.97);}
+
+  .cat-item{
+    display:flex; align-items:center; gap:6px;
+    padding:4px 3px; border-radius:6px; cursor:pointer; user-select:none;
+    font-size:0.7rem;
+  }
+  .cat-item:hover{background:#F1EEE1;}
+  .cat-item.off{opacity:0.35;}
+  .cat-badge{
+    width:19px;height:19px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex:0 0 19px; color:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.25);
+  }
+  .cat-count{
+    margin-right:auto; font-family:'Courier New', monospace; font-size:0.62rem; color:var(--stone);
+  }
+
+  #count-line{
+    font-family:'Courier New', monospace; font-size:0.66rem;
+    color:var(--stone); margin-top:10px; padding-top:8px; border-top:1px dashed var(--line);
+  }
+
+  /* Leaflet popup styling — callout-bubble look inspired by the reference trail map */
+  .leaflet-popup-content-wrapper{
+    border-radius:14px; box-shadow:0 3px 10px rgba(90,70,20,0.3);
+    background:#FFFDF3; border:2px solid #8A6D3B;
+  }
+  .leaflet-popup-tip{ background:#FFFDF3; border:2px solid #8A6D3B; }
+  .leaflet-popup-content{ margin:12px 14px; direction:rtl; font-family:'Segoe UI', Arial, sans-serif; min-width:210px;}
+  .pop-num{
+    display:inline-block; font-family:'Courier New', monospace; font-size:0.72rem;
+    background:#8A6D3B; color:#fff; padding:1px 7px; border-radius:5px; margin-bottom:6px;
+  }
+  .pop-title{ font-weight:700; font-size:0.95rem; margin:2px 0 6px; line-height:1.3; color:#4A3B14;}
+  .pop-desc{ font-size:0.78rem; color:#555; line-height:1.4; margin-bottom:8px;}
+  .pop-cost{
+    font-size:0.78rem; font-weight:700; color:#7A2E12; background:#FCEFE3;
+    border-radius:6px; padding:4px 8px; margin-bottom:8px;
+  }
+  .pop-meta{ font-size:0.8rem; color:#555; margin-bottom:8px; display:flex; gap:10px; flex-wrap:wrap;}
+  .pop-meta span{display:flex; align-items:center; gap:3px;}
+  .pop-links{display:flex; gap:8px; margin-top:6px;}
+  .pop-btn{
+    flex:1; text-align:center; text-decoration:none; font-size:0.78rem; font-weight:600;
+    padding:6px 4px; border-radius:7px; transition:opacity .15s;
+  }
+  .pop-btn.nav{background:var(--ink); color:#fff;}
+  .pop-btn.site{background:#E7EFE9; color:var(--ink);}
+  .pop-btn.site.unofficial{background:#FCEFE3; color:#8A4B1E;}
+  .pop-btn:hover{opacity:0.85;}
+
+  .my-divicon{ background:transparent; border:none; }
+
+  @media (max-width: 760px){
+    #main{flex-direction:column;}
+    #sidebar{width:100%; flex:0 0 auto; max-height:26vh; border-left:none; border-bottom:1px solid var(--line);}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <svg class="contours" viewBox="0 0 400 90" preserveAspectRatio="none">
+      <path d="M-10,70 Q60,20 130,60 T270,50 T410,65" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+      <path d="M-10,80 Q70,35 140,72 T280,62 T410,78" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+      <path d="M-10,55 Q50,10 120,45 T260,35 T410,50" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+    </svg>
+    <h1>מפת מסלולי הליכה — קורדון וסביבתה</h1>
+    <p>94 מסלולים · סמנים מקוטלגים לפי סוג יעד וצבועים לפי דרגת קושי</p>
+  </header>
+
+  <div id="main">
+    <div id="sidebar">
+      <div class="filter-group">
+        <div class="section-title">דרגת קושי</div>
+        <div class="chip-row">
+          <div class="chip active easy" data-diff="Easy">קל (48)</div>
+          <div class="chip active moderate" data-diff="Moderate">בינוני (46)</div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="section-title">סוג יעד</div>
+        <div id="cat-list"></div>
+      </div>
+
+      <div id="count-line">מציג <span id="visible-count">94</span> מתוך 94 מסלולים</div>
+      <div style="margin-top:10px;font-size:0.78rem;color:var(--stone);display:flex;align-items:center;gap:6px;">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#B8862E;color:#fff;font-size:9px;font-weight:700;">€</span>
+        מסלול עם עלות כניסה נוספת
+      </div>
+    </div>
+    <div id="map"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"num": 1, "name": "Tour du Lac de la Thuile", "desc": "לולאה קצרה ונגישה מאוד סביב אגם לה-טיל בסבואה, מתאים גם לקשישים ולילדים קטנים.", "difficulty": "Easy", "walk": 1.0, "drive": 70, "cat": "lake", "lat": 45.5299251, "lng": 6.0530685, "official": null, "cost": null}, {"num": 2, "name": "Combloux – Sentier des Blocs Erratiques", "desc": "שביל קצר ביער Combloux בין גושי סלע עצומים מהעידן הקרחוני, מושלם לילדים וקשישים.", "difficulty": "Easy", "walk": 1.0, "drive": 15, "cat": "trail", "lat": 45.899705, "lng": 6.6470024, "official": null, "cost": null}, {"num": 3, "name": "Boucle du Plateau de Beauregard – La Clusaz", "desc": "מסלול קל ומשפחתי על רמת בורגאר (La Clusaz), מתחיל מתחנת העליון של רכבל בורגאר (כ-1610-1650 מ'), עם נוף פנורמי על רכס אראבי והר מון-בלאן. הגרסה הקצרה כ-2 ק\"מ ומשך הליכה של כשעה; ניתן להאריך עד כ-5 ק\"מ. מתאים לכל המשפחה, כולל קשישים וילדים.", "difficulty": "Easy", "walk": 1.0, "drive": 45, "cat": "pasture", "lat": 45.893344, "lng": 6.4062098, "official": "https://www.laclusaz.com", "cost": "נדרשת עלייה ברכבל בורגאר (Télécabine de Beauregard) להגעה לנקודת ההתחלה (בתשלום; לרוב הירידה ברכבל חינם)"}, {"num": 4, "name": "Promenade du Château des Rubins – Sallanches", "desc": "טיול עירוני-טבעי נוח לאורך גנים ובניינים היסטוריים, קצר ונגיש לכל הגילאים.", "difficulty": "Easy", "walk": 1.25, "drive": 10, "cat": "village", "lat": 45.9355528, "lng": 6.6248299, "official": "https://sallanchesmontblanc.com/vivre-sallanches/chateau-des-rubins-observatoire-des-alpes", "cost": null}, {"num": 5, "name": "Balade des Alpages – Les Favesses", "desc": "הליכה קצרה ומשפחתית בשדות אלפיניים, מומלצת לילדים ולקשישים.", "difficulty": "Easy", "walk": 1.5, "drive": 5, "cat": "pasture", "lat": 45.9012393, "lng": 6.7646801, "official": null, "cost": null}, {"num": 6, "name": "Lac de Roy – Plateau de Sommand", "desc": "טיול קצר ומשפחתי מאוד לאגם הוא, אידיאלי לילדים ולמבוגרים בכל גיל.", "difficulty": "Easy", "walk": 1.5, "drive": 40, "cat": "lake", "lat": 46.1434088, "lng": 6.5734423, "official": null, "cost": null}, {"num": 7, "name": "Sentier du Roc de Chère – Talloires", "desc": "שביל ביער על גבעה סלעית מעל אגם אנסי עם נוף מרהיב, קצר ונגיש לכל הגילאים.", "difficulty": "Easy", "walk": 1.5, "drive": 45, "cat": "trail", "lat": 45.8443632, "lng": 6.198215, "official": "http://www.reserves-naturelles.org/roc-de-chere", "cost": null}, {"num": 8, "name": "Cascade du Dard – Les Houches", "desc": "הליכה קלה לאורך נחר יפהפה עד מפל מים בגובה 20 מטר, אידיאלי לילדים וקשישים.", "difficulty": "Easy", "walk": 1.5, "drive": 25, "cat": "waterfall", "lat": 45.9036744, "lng": 6.8621565, "official": null, "cost": null}, {"num": 9, "name": "Sentier du Chemin du Calvaire – Megève", "desc": "טיול תרבותי-היסטורי נעים בסביבת מגב עם אתרי מורשת ונוף אלפיני, נגיש לכל הגילאים.", "difficulty": "Easy", "walk": 1.5, "drive": 15, "cat": "trail", "lat": 45.8568865, "lng": 6.6262821, "official": null, "cost": null}, {"num": 10, "name": "Sentier des Quais de la Sallanche – Sallanches", "desc": "טיול נוח לאורך נהר הסאלאנש עם נקודות ישיבה בצל, מושלם לקשישים ולילדים בכל עונה.", "difficulty": "Easy", "walk": 1.5, "drive": 10, "cat": "trail", "lat": 45.974842, "lng": 6.6403942, "official": null, "cost": null}, {"num": 11, "name": "Balade des Fontaines et Torrents – Megève", "desc": "טיול קצר ונוח במרכז מז'ב לאורך מעיינות ונחלים היסטוריים, מומלץ במיוחד לקשישים ולפעוטות.", "difficulty": "Easy", "walk": 1.5, "drive": 20, "cat": "trail", "lat": 46.0303666, "lng": 6.6819844, "official": null, "cost": null}, {"num": 12, "name": "Boucle du Village de Cordon – Église et Greniers", "desc": "סיור קצר ונגיש סביב כפר קורדון, מגלה בתי חווה, גרנריים ותנורי לחם מסורתיים.", "difficulty": "Easy", "walk": 1.5, "drive": 5, "cat": "village", "lat": 45.9224548, "lng": 6.6102484, "official": null, "cost": null}, {"num": 13, "name": "Sentier des Rives de l'Arve – Sallanches", "desc": "טיול שטוח ונגיש לחלוטין לאורך נהר הארב, מושלם לקשישים ולילדים.", "difficulty": "Easy", "walk": 1.5, "drive": 10, "cat": "trail", "lat": 46.079886, "lng": 6.376306, "official": "https://riviere-arve.org/", "cost": null}, {"num": 14, "name": "Promenade des Bords du Lac – Talloires", "desc": "טיול נוחי לאורך חוף אגם אנסי בכפר ציורי, מתאים לכל הגילאים.", "difficulty": "Easy", "walk": 1.5, "drive": 50, "cat": "lake", "lat": 45.8443632, "lng": 6.198215, "official": null, "cost": null}, {"num": 15, "name": "Sentier de la Chapelle – Luzier et Cascade d'Arpenaz", "desc": "טיול קל ונחמד ביער לאורך מפל ארפנאז ועד לכפר לוזייה עם כנסייה היסטורית.", "difficulty": "Easy", "walk": 1.5, "drive": 12, "cat": "waterfall", "lat": 45.974842, "lng": 6.6403942, "official": "https://sallanchesmontblanc.com/la-cascade-darpenaz", "cost": null}, {"num": 16, "name": "Sentier du Lac de Javen – Sallanches", "desc": "טיול משפחתי קצר ליד אגם עם אזור משחקים ופיקניק, אידאלי לילדים ולקשישים. כניסה לאתר Loisirs Javen בתשלום, מחיר מלא אינו ידוע", "difficulty": "Easy", "walk": 1.5, "drive": 10, "cat": "lake", "lat": 45.8320282, "lng": 6.6375087, "official": null, "cost": "כניסה בתשלום ל-Loisirs Javen (מחיר מדויק לא צוין)"}, {"num": 17, "name": "Promenade du Plan de l'Are – Megève", "desc": "בילוי קל ונעים בסביבת כפר מגב ההרי, שבילים מסודרים ומתאימים גם לילדים וגם לקשישים.", "difficulty": "Easy", "walk": 1.5, "drive": 20, "cat": "trail", "lat": 45.8721571, "lng": 6.6022206, "official": null, "cost": null}, {"num": 18, "name": "Tour du Lac de Vallon – Morzine", "desc": "לולאה שטוחה ונעימה סביב אגם שקט עם עצי ירוק ואלפגים, אידיאלי למשפחות ולקשישים.", "difficulty": "Easy", "walk": 1.5, "drive": 55, "cat": "lake", "lat": 46.215904, "lng": 6.5596808, "official": "https://www.alpesduleman.com/lac-de-vallon.html", "cost": null}, {"num": 19, "name": "Sentier du Marais de Montfort – Entremont", "desc": "שביל אקולוגי לאורך ביצות נדירות עשיר בצמחייה ובצפרות, מתאים במיוחד לילדים ולקשישים.", "difficulty": "Easy", "walk": 1.5, "drive": 50, "cat": "trail", "lat": 46.0975, "lng": 6.2205, "official": null, "cost": null}, {"num": 20, "name": "Promenade du Parc Thermal – Bains-les-Évian", "desc": "טיול נוח לאורך שפת אגם ז׳נב בעיירת ספא מקסימה, אידיאלי לקשישים ולילדים. com.tourisme-evian.www://https", "difficulty": "Easy", "walk": 1.5, "drive": 75, "cat": "village", "lat": 46.400628, "lng": 6.594975, "official": "https://www.lesthermesevian.com/?utm_source=gmb", "cost": null}, {"num": 21, "name": "Sentier du Belvédère de la Cascade de Rouget – Samoëns", "desc": "הליכה קצרה ופשוטה לאחת המפלים המרשימים בסאבוי, נגישה לכל הגילאים.", "difficulty": "Easy", "walk": 1.5, "drive": 50, "cat": "waterfall", "lat": 46.027635, "lng": 6.7722934, "official": "http://www.sixtferacheval.com/fr/nature-d-exception/la-cascade-du-rouget/la-cascade-du-rouget.htm", "cost": null}, {"num": 22, "name": "Promenade du Lac de Barterand – Anglefort", "desc": "טיול שטוח ונגיש סביב אגם שקט, מתאים במיוחד לילדים ולקשישים בקבוצה מגוונת גילאים.", "difficulty": "Easy", "walk": 1.5, "drive": 110, "cat": "lake", "lat": 45.7901319, "lng": 5.7442421, "official": null, "cost": null}, {"num": 23, "name": "Gorges du Fier – Lovagny", "desc": "הליכה מרשימה דרך גרנדיוזיים עם גשרי עץ מעל נחל, כיף לכל המשפחה. כניסה בתשלום, כ-6 יורו למבוגר וכ-4 יורו לילד.", "difficulty": "Easy", "walk": 1.5, "drive": 70, "cat": "waterfall", "lat": 45.8961792, "lng": 6.0426696, "official": "https://www.gorgesdufier.com/", "cost": "כניסה בתשלום: כ-6€ למבוגר, כ-4€ לילד"}, {"num": 24, "name": "Sentier du Baroque – Villages de Cordon", "desc": "טיול קל בכפרים האלפיניים עם כנסיות בארוקיות, מתאים לכל הגילאים.", "difficulty": "Easy", "walk": 2.0, "drive": 0, "cat": "village", "lat": 45.8653454, "lng": 6.7134078, "official": null, "cost": null}, {"num": 25, "name": "Lac des Plagnes – Vallée d'Abondance", "desc": "לולאה משפחתית יפה סביב אגם הררי, מתאים גם לקשישים וגם לילדים.", "difficulty": "Easy", "walk": 2.0, "drive": 80, "cat": "lake", "lat": 46.2455242, "lng": 6.7524151, "official": null, "cost": null}, {"num": 26, "name": "Col de Cordon – Balcon des Aravis", "desc": "הליכה קלה ונגישה לכל הגילאים עם נוף ישיר על שלג מון-בלאן. fr.cordon.www://https", "difficulty": "Easy", "walk": 2.0, "drive": 10, "cat": "summit", "lat": 45.9622392, "lng": 6.7948914, "official": null, "cost": null}, {"num": 27, "name": "Boucle du Lac de Passy", "desc": "בולקה קלה סביב אגם פאסי עם השתקפות מון-בלאן במים, מתאים מאוד לגילאים 12 עד .80", "difficulty": "Easy", "walk": 2.0, "drive": 20, "cat": "lake", "lat": 45.9622392, "lng": 6.7948914, "official": null, "cost": null}, {"num": 28, "name": "Mont Vouan – Sentier des Meulières", "desc": "שביל היסטורי ייחודי ביער אל מחצבות מסוי עתיקות מוכרזות אנדרטה היסטורית, מרתק לכל הגילאים.", "difficulty": "Easy", "walk": 2.0, "drive": 35, "cat": "summit", "lat": 46.1757492, "lng": 6.3768909, "official": null, "cost": null}, {"num": 29, "name": "Sentier du Lac de Montriond – Morzine", "desc": "לולאה מרהיבה סביב אגם מונטריון הטורקיז, קלה ומתאימה לכל בני המשפחה.", "difficulty": "Easy", "walk": 2.0, "drive": 75, "cat": "lake", "lat": 46.2092363, "lng": 6.7292912, "official": null, "cost": null}, {"num": 30, "name": "Boucle du Côteau de Saint-Roch – Sallanches", "desc": "סיבוב נחמד בין כרמים ודרכים שקטות מעל סאלאנש עם רקע של מון-בלאן, מתאים לכל הגילאים.", "difficulty": "Easy", "walk": 2.0, "drive": 12, "cat": "trail", "lat": 45.936957, "lng": 6.6274118, "official": null, "cost": null}, {"num": 31, "name": "Sentier du Hameau du Mont – Sixt-Fer-à-Cheval", "desc": "טיול משפחתי בין יערות לכפר הררי עם אדריכלות סבויארדית מסורתית מקסימה.", "difficulty": "Easy", "walk": 2.0, "drive": 45, "cat": "village", "lat": 46.1106026, "lng": 6.8640737, "official": null, "cost": null}, {"num": 32, "name": "Boucle des Hameaux de Morillon – Sentier du Châtelard", "desc": "טיול קל בין שכונות כפריות עם כנסיית שאטלאר ונוף פנורמי מרחיק עין.", "difficulty": "Easy", "walk": 2.0, "drive": 38, "cat": "village", "lat": 45.865345399999995, "lng": 6.7134078, "official": null, "cost": null}, {"num": 33, "name": "Sentier du Mont Rond – Notre-Dame-de-Bellecombe", "desc": "עלייה קצרה ופשוטה לפסגת מבט עם נוף נפלא על עמק הארלי וההרים סביב.", "difficulty": "Easy", "walk": 2.0, "drive": 35, "cat": "summit", "lat": 45.7720112, "lng": 6.5406562, "official": "http://notredamebellecombe.labellemontagne.com/", "cost": null}, {"num": 34, "name": "Sentier du Coteau de Domancy – Balcon Mont Blanc", "desc": "טיול מרגיע לאורך מרפסת עם נוף ישיר למסיף מון-בלאן, נגיש לכל גיל ולכל רמה.", "difficulty": "Easy", "walk": 2.0, "drive": 12, "cat": "summit", "lat": 45.9071309, "lng": 6.6407747, "official": null, "cost": null}, {"num": 35, "name": "Sentier des Gorges de l'Arly – Flumet", "desc": "שביל משפחתי לאורך קניון נהר הארלי עם גשרונים ומפלים, קסם טבעי ומרחק נסיעה קצר.", "difficulty": "Easy", "walk": 2.0, "drive": 30, "cat": "waterfall", "lat": 45.754567, "lng": 6.463383, "official": null, "cost": null}, {"num": 36, "name": "Sentier du Torrent des Arces – Saint-Gervais", "desc": "שביל לאורך פלג הרים בין עצים ירוקים עם אוויר הרים נקי, פשוט ומרנין לכל הגילאים.", "difficulty": "Easy", "walk": 2.0, "drive": 20, "cat": "trail", "lat": 45.8530787, "lng": 6.7139769, "official": null, "cost": null}, {"num": 37, "name": "Sentier du Lac de Lessy – Le Reposoir", "desc": "בילוי נעים לאגם שקט ומוצנע בעמק לה-רפוזואר, קצר ונגיש לקשישים וילדים.", "difficulty": "Easy", "walk": 2.0, "drive": 25, "cat": "lake", "lat": 45.9876903, "lng": 6.4382885, "official": null, "cost": null}, {"num": 38, "name": "Sentier de la Forêt de Planfait – Viuz-en-Sallaz", "desc": "מסלול יער מוצל ונוח, מתאים במיוחד לימים חמים ולהליכה עם ילדים וקשישים.", "difficulty": "Easy", "walk": 2.0, "drive": 40, "cat": "trail", "lat": 46.1747405, "lng": 6.3752174, "official": null, "cost": null}, {"num": 39, "name": "Sentier des Ayères – Joux-Plaine", "desc": "הליכה משפחתית ונוחה בין מרעות גובה ומקלט Châtelet עם נוף ישיר על קיר הFiz המרשים.", "difficulty": "Easy", "walk": 2.0, "drive": 30, "cat": "trail", "lat": 45.9597015, "lng": 6.7693441, "official": null, "cost": null}, {"num": 40, "name": "Combloux – Sentier de la Croix des Salles", "desc": "הליכה נוחה עד לצלב דה-סאל עם נוף 360 מעלות על מון-בלאן, הAravis ושלשלת הFiz.", "difficulty": "Easy", "walk": 2.0, "drive": 15, "cat": "trail", "lat": 45.8768656, "lng": 6.5949934, "official": null, "cost": null}, {"num": 41, "name": "Signal des Voirons", "desc": "הליכה נגישה עם נוף פנורמי על אגם ז׳נבה ורכס מון-בלאן, מתאימה לכולם.", "difficulty": "Easy", "walk": 2.5, "drive": 60, "cat": "summit", "lat": 46.230393, "lng": 6.355221, "official": null, "cost": null}, {"num": 42, "name": "Lac Vert – Passy", "desc": "אגם ירוק קסום בשולי צוקי פיז, מסלול משפחתי נוח עם פנורמה על מון-בלאן.", "difficulty": "Easy", "walk": 2.5, "drive": 20, "cat": "lake", "lat": 45.9499316, "lng": 6.7531206, "official": null, "cost": null}, {"num": 43, "name": "Cascade d'Arpenaz – Sentier des Lacs des Îlettes", "desc": "טיול לאורך נהר הארב ואגמוני האיים, מסתיים ליד מפל מרשים.", "difficulty": "Easy", "walk": 2.5, "drive": 15, "cat": "lake", "lat": 45.974842, "lng": 6.6403942, "official": "https://sallanchesmontblanc.com/la-cascade-darpenaz", "cost": null}, {"num": 44, "name": "Chemin du Pont de la Flée – Cordon", "desc": "טיול יערי נעים מחניון קושנה בקורדון, מתאים לכל הגילאים.", "difficulty": "Easy", "walk": 2.5, "drive": 5, "cat": "trail", "lat": 45.925439, "lng": 6.578995, "official": null, "cost": null}, {"num": 45, "name": "Sentier des Lacs – Lys-de-Praz Sommand", "desc": "מסלול משפחתי בין אגמונים מרהיבים על רמת פראז-דה-ליס.", "difficulty": "Easy", "walk": 2.5, "drive": 45, "cat": "lake", "lat": 46.1492718, "lng": 6.5923159, "official": "https://www.prazdelys-sommand.com/", "cost": null}, {"num": 46, "name": "Boucle du Jaillet – Combloux", "desc": "לולאה נוחה בין כרי אלפים ויערות אורן עם נוף עוצר נשימה אל רכס מון-בלאן, מתאימה לכל הגילאים.", "difficulty": "Easy", "walk": 2.5, "drive": 15, "cat": "trail", "lat": 45.8809699, "lng": 6.5707999, "official": null, "cost": null}, {"num": 47, "name": "Sentier du Plateau de Beauregard – La Clusaz", "desc": "טיול נוח על פלאטו רחב ידיים מעל Clusaz La עם נוף על שלשלת האלפים, מתאים לכל גיל.", "difficulty": "Easy", "walk": 2.5, "drive": 55, "cat": "pasture", "lat": 45.893344, "lng": 6.4062098, "official": null, "cost": null}, {"num": 48, "name": "Tour du Lac d'Annecy – Sentier des Rives", "desc": "טיול קל לאורך חוף אגם אנסי, שטוח ונגיש לחלוטין לגילאים 12 עד .80", "difficulty": "Easy", "walk": 3.0, "drive": 75, "cat": "lake", "lat": 45.8784465, "lng": 6.142616, "official": null, "cost": null}, {"num": 49, "name": "Bettex – Mont d'Arbois – Boucle des Alpages", "desc": "לולאה נחמדה בין יערות ואלפגים עם נוף עוצר נשימה על שרשרת מון-בלאן.", "difficulty": "Easy", "walk": 3.0, "drive": 25, "cat": "summit", "lat": 45.8586011, "lng": 6.6622302, "official": "https://www.saintgervais.com/jai-envie/activites/telecabine-le-bettex-mont-darbois-saint-gervais-les-bains-fr-4247357/", "cost": null}, {"num": 50, "name": "Mont Veyrier – Crête et Panorama", "desc": "עלייה לאורך קרסטי מון-וייה עם נוף פנורמי על אנסי ואגמה.", "difficulty": "Moderate", "walk": 2.0, "drive": 55, "cat": "summit", "lat": 45.9039758, "lng": 6.1599273, "official": null, "cost": null}, {"num": 51, "name": "Pas du Roc – Fillière", "desc": "מסלול ייחודי עם מדרגות חצובות בסלע ופנורמה על צוקים מרשימים, מאתגר אך שווה.", "difficulty": "Moderate", "walk": 2.5, "drive": 50, "cat": "summit", "lat": 45.969795, "lng": 6.298855, "official": null, "cost": null}, {"num": 52, "name": "Tour du Lac de Montmin – Col de la Forclaz", "desc": "לולאה עם מראות על אגם אנסי מלמעלה, עם קטעי יער נעימים ואלפגים פתוחים.", "difficulty": "Moderate", "walk": 2.5, "drive": 55, "cat": "lake", "lat": 45.8085345, "lng": 6.2448327, "official": null, "cost": null}, {"num": 53, "name": "Boucle du Lac de Peyre – Saint-Jean-de-Sixt", "desc": "לולאה בינונית לאגם שקט בלב ארוויס, נופים נפלאים ומסלול מעורר השראה לכל המשפחה.", "difficulty": "Moderate", "walk": 2.5, "drive": 35, "cat": "lake", "lat": 46.001797, "lng": 6.4676145, "official": null, "cost": null}, {"num": 54, "name": "Les Épines Blanches – Arly-sur-Praz", "desc": "מסלול נעים דרך כפרים ויער עם נקודות תצפית על מון בלאן, מתאים למשפחות.", "difficulty": "Moderate", "walk": 2.75, "drive": 20, "cat": "trail", "lat": 45.8032732, "lng": 6.5494293, "official": null, "cost": null}, {"num": 55, "name": "Tour de la Tête du Planay", "desc": "לולאה יפה סביב ראש פלאנה עם נוף פנורמי ומעברים סלעיים מאתגרים קלות.", "difficulty": "Moderate", "walk": 3.0, "drive": 5, "cat": "summit", "lat": 45.9130134, "lng": 6.5709863, "official": null, "cost": null}, {"num": 56, "name": "Pointe d'Andey", "desc": "עלייה קלה-בינונית עם תצפית שולטת על כל פסגות הסביבה וצנרת ארב.", "difficulty": "Moderate", "walk": 3.0, "drive": 35, "cat": "summit", "lat": 46.042936, "lng": 6.4180339, "official": null, "cost": null}, {"num": 57, "name": "Tour du Mont Veyrier – Annecy", "desc": "לולאה יפה מסביב לגבעת מון-וייה עם נקודות תצפית על אגם אנסי.", "difficulty": "Moderate", "walk": 3.0, "drive": 55, "cat": "summit", "lat": 45.9039758, "lng": 6.1599273, "official": null, "cost": null}, {"num": 58, "name": "Lac Bénit – Le Reposoir", "desc": "הליכה בין אלפים אל אגם הררי קסום ליד מסיף הברגי, עם נוף משקף פאסיפ פטי ברגי.", "difficulty": "Moderate", "walk": 3.0, "drive": 40, "cat": "lake", "lat": 46.0275689, "lng": 6.5047214, "official": null, "cost": null}, {"num": 59, "name": "Sentier de la Mandallaz – La Balme-de-Sillingy", "desc": "לולאה יפה ביערות מסה המנדאלז עם נוף על אגן אנסי וההרים הסובבים.", "difficulty": "Moderate", "walk": 3.0, "drive": 110, "cat": "trail", "lat": 45.9517135, "lng": 6.0525851, "official": null, "cost": null}, {"num": 60, "name": "Tour des Chalets de Mayères – Forêt de Sallanches", "desc": "סיבוב ביער עצי האורן הצפוף של סאלאנש עם מבטים אל ארבע הראשים ומקלט מאיר.", "difficulty": "Moderate", "walk": 3.0, "drive": 12, "cat": "refuge", "lat": 45.950221, "lng": 6.5871809, "official": "http://www.refuge-mayeres.com/", "cost": null}, {"num": 61, "name": "Cascade d'Angon – Talloires", "desc": "מסלול ציורי לצד מפל מים מרהיב מעל אגם אנסי, מתאים למשפחות עם נוף עוצר נשימה.", "difficulty": "Moderate", "walk": 3.0, "drive": 50, "cat": "waterfall", "lat": 45.8337985, "lng": 6.2281403, "official": null, "cost": null}, {"num": 62, "name": "Sentier du Plateau de Loëx – Morillon", "desc": "בוקלה על מישור גבוה עם נופים על הגיפר ועל מסיב הון-בלאן, עם מראה כפרים אותנטיים.", "difficulty": "Moderate", "walk": 3.0, "drive": 40, "cat": "pasture", "lat": 46.1257851, "lng": 6.6825588, "official": "http://www.lesgets.com/tour-du-plateau-de-loex-xc.html", "cost": null}, {"num": 63, "name": "Plateau des Glières – Sentier du Maquis", "desc": "רמה היסטורית מרחיבת לב עם שבילים נוחים ואלפגים עשירים בפרחים וחיות.", "difficulty": "Moderate", "walk": 3.0, "drive": 70, "cat": "pasture", "lat": 45.9410326, "lng": 6.3213843, "official": null, "cost": null}, {"num": 64, "name": "Boucle du Ban Rouge – Megève", "desc": "מסלול מוצל בין יער ואלפגים עם שולחן אוריינטציה ותצפית מרהיבה על מון בלאן.", "difficulty": "Moderate", "walk": 3.0, "drive": 20, "cat": "trail", "lat": 45.8028199, "lng": 6.582773, "official": null, "cost": null}, {"num": 65, "name": "Boucle des Villages – Arly-sur-Praz et Hauteluce", "desc": "מסלול מקשר בין כפרי הר מקסימים עם גרנות מסורתיים ונוף רחב לעבר מון-בלאן.", "difficulty": "Moderate", "walk": 3.0, "drive": 35, "cat": "trail", "lat": 45.7711907, "lng": 6.5897395, "official": null, "cost": null}, {"num": 66, "name": "Boucle du Plateau de Cenise – La Chapelle-d'Abondance", "desc": "לולאה על פלאטו ירוק עם פנורמה לאלפים השוויצריים, נגישה לרוב בני המשפחה.", "difficulty": "Moderate", "walk": 3.0, "drive": 70, "cat": "pasture", "lat": 46.0193542, "lng": 6.4488164, "official": null, "cost": null}, {"num": 67, "name": "Boucle du Crêt du Midi – Flumet", "desc": "עלייה לפסגת קרֶ ה-דו-מידי עם פנורמה מרשימה על הAravis, עמק הArly ומסת מון-בלאן.", "difficulty": "Moderate", "walk": 3.0, "drive": 35, "cat": "summit", "lat": 45.8234424, "lng": 6.5411774, "official": null, "cost": null}, {"num": 68, "name": "Boucle des Grangettes – Col du Jaillet", "desc": "לולאה מהמלט Grangettes les דרך יערות ואלפגים עד לJaillet du Col עם שדות רודודנדרון.", "difficulty": "Moderate", "walk": 3.0, "drive": 20, "cat": "summit", "lat": 45.8809699, "lng": 6.5707999, "official": null, "cost": null}, {"num": 69, "name": "Lac de Peyre – Col de la Colombière", "desc": "עלייה נגישה לאגם גבוה עם תצפית על הארביס ומון בלאן ביום בהיר.", "difficulty": "Moderate", "walk": 3.25, "drive": 50, "cat": "lake", "lat": 45.9922451, "lng": 6.4753989, "official": null, "cost": null}, {"num": 70, "name": "Chemin des Têtes – Plateau des Bénés", "desc": "מסלול בינוני מרהיב מקורדון עם פנורמה של 360 מעלות על מון-בלאן ורכס אראבי.", "difficulty": "Moderate", "walk": 3.5, "drive": 5, "cat": "summit", "lat": 45.925439, "lng": 6.578995, "official": null, "cost": null}, {"num": 71, "name": "Croisse Baulet – Sentier des Bornes Romaines", "desc": "מסלול יפה דרך יערות ואחוות עם גבולות רומיים היסטוריים ונוף פנורמי.", "difficulty": "Moderate", "walk": 3.5, "drive": 25, "cat": "trail", "lat": 45.897894, "lng": 6.5508559, "official": null, "cost": null}, {"num": 72, "name": "Christomet – Circuit des Alpages de Megève", "desc": "לולאת אלפגים מרהיבה מעל מז׳ב עם נופים רחבים על שתי שרשראות הרים.", "difficulty": "Moderate", "walk": 3.5, "drive": 20, "cat": "pasture", "lat": 45.862631, "lng": 6.568316, "official": null, "cost": null}, {"num": 73, "name": "Cirque du Fer-à-Cheval – Bout du Monde", "desc": "מסלול מרהיב לאורך נחל גיפר עד מפלים עצומים בקצה עמק ציורי, מתאים לכל המשפחה.", "difficulty": "Moderate", "walk": 3.5, "drive": 55, "cat": "summit", "lat": 46.0785014, "lng": 6.8424476, "official": "http://www.sixtferacheval.com/fr/nature-d-exception/le-cirque-du-fer-a-cheval/le-cirque-du-fer-a-cheval.htm", "cost": null}, {"num": 74, "name": "Chalets de Varan – Balcon des Fiz", "desc": "עלייה לאלפאז׳ מרוחב עם פנורמה יוצאת דופן על מון-בלאן ועמק הארב, מומלץ לקבוצות מעורבות.", "difficulty": "Moderate", "walk": 3.5, "drive": 30, "cat": "refuge", "lat": 45.945436, "lng": 6.689006, "official": null, "cost": null}, {"num": 75, "name": "Boucle des Alpages de Combloux – Lac du Jaillet", "desc": "לולאה דרך כרי מרעה ויערות אורן עד לאגם ז'אייה עם פנורמה על מון-בלאן והאראבי.", "difficulty": "Moderate", "walk": 3.5, "drive": 15, "cat": "lake", "lat": 45.8721571, "lng": 6.6022206, "official": null, "cost": null}, {"num": 76, "name": "Sentier de la Forclaz – Réserve de Doussard", "desc": "שביל דרך יער עד לקול דה לה פורקלא עם נוף מרהיב על אגם אנסי ועל הרי הסביב.", "difficulty": "Moderate", "walk": 3.5, "drive": 105, "cat": "trail", "lat": 45.7939597, "lng": 6.2273699, "official": null, "cost": null}, {"num": 77, "name": "Boucle de l'Aulp Riant – Bornes", "desc": "מסלול עולה ביער לכר מרעה פתוח עם נוף פנורמי על אגם אנסי.", "difficulty": "Moderate", "walk": 3.5, "drive": 55, "cat": "trail", "lat": 45.8292034, "lng": 6.2634622, "official": "http://www.plateaudesaintgermain.com/randonnee-du-chalet-de-laulp", "cost": null}, {"num": 78, "name": "Boucle des Alpages de La Giettaz", "desc": "טבעת דרך כרי אלפיניים ושלטים צהובים ברורים, עם נוף פסטורלי על הארביס.", "difficulty": "Moderate", "walk": 3.5, "drive": 30, "cat": "pasture", "lat": 45.8877834, "lng": 6.5077207, "official": null, "cost": null}, {"num": 79, "name": "Tête du Danay – Grand-Bornand", "desc": "פסגה מתונה עם פנורמה של 360 מעלות על שרשרת הארביס, מתאימה לכלל המשפחה.", "difficulty": "Moderate", "walk": 3.5, "drive": 55, "cat": "summit", "lat": 45.922067, "lng": 6.448342, "official": null, "cost": null}, {"num": 80, "name": "Sentier de la Dré Dans l'Darbon – Domancy", "desc": "מסלול בגובה בינוני דרך יערות ושבילים עם נוף מרהיב לעבר מון-בלאן, מתאים לקבוצה משפחתית.", "difficulty": "Moderate", "walk": 3.5, "drive": 10, "cat": "trail", "lat": 45.9071309, "lng": 6.6407747, "official": null, "cost": null}, {"num": 81, "name": "Sentier du Lac de la Girotte – Beaufort", "desc": "מסלול בינוני לאגם אלפיני קסום בעמק בופורטן, מתאים לקבוצות משפחתיות עם נוף מרהיב.", "difficulty": "Moderate", "walk": 3.5, "drive": 45, "cat": "lake", "lat": 45.759488, "lng": 6.6486894, "official": null, "cost": null}, {"num": 82, "name": "Sentier des Lacs – Lac de Vallon et Lac des Mines d'Or – Morzine", "desc": "מסלול ציורי בין שני אגמי הרים באזור מורזין, מתאים לכל הגילאים עם מעט עלייה.", "difficulty": "Moderate", "walk": 3.5, "drive": 60, "cat": "lake", "lat": 46.215904, "lng": 6.5596808, "official": "https://www.alpesduleman.com/lac-de-vallon.html", "cost": null}, {"num": 83, "name": "Boucle des Chalets d'Ubine – Champéry", "desc": "מסלול בינוני לשלטים עם נוף הרים שוויצרי-צרפתי, מרהיב ומגוון לכל הקבוצה.", "difficulty": "Moderate", "walk": 3.5, "drive": 80, "cat": "refuge", "lat": 46.311501, "lng": 6.759923, "official": null, "cost": null}, {"num": 84, "name": "Boucle des Chalets de Doran – Aravis", "desc": "לולאה באלפגים הירוקים של הAravis עם נוף פנורמי על מסת מון-בלאן, מתאימה לצעדים בינוניים.", "difficulty": "Moderate", "walk": 3.5, "drive": 25, "cat": "refuge", "lat": 45.9687004, "lng": 6.587449, "official": "https://refugededoran.fr/", "cost": null}, {"num": 85, "name": "Boucle des Alpages de la Colombière – Le Grand-Bornand", "desc": "לולאה בין אלפגים ירוקים וכפרים מסורתיים של לה-גראן-בורנאן עם נוף על ה-Aravis.", "difficulty": "Moderate", "walk": 3.5, "drive": 60, "cat": "pasture", "lat": 45.9922451, "lng": 6.4753989, "official": null, "cost": null}, {"num": 86, "name": "Lac des Évettes – Refuge du Petit Tétras", "desc": "מסלול בינוני דרך אגם יפהפה ומקלט הררי עם פנורמה על מון בלאן, מתאים לכלל הגילאים.", "difficulty": "Moderate", "walk": 3.75, "drive": 40, "cat": "lake", "lat": 45.8154719, "lng": 6.5793838, "official": null, "cost": null}, {"num": 87, "name": "Lac Blanc – Chamonix", "desc": "מסלול אגדי עם נוף עוצר נשימה על הר מון-בלאן, אחד היפים בצרפת.", "difficulty": "Moderate", "walk": 4.0, "drive": 45, "cat": "lake", "lat": 45.9816543, "lng": 6.8921261, "official": "https://refugelacblanc.com/", "cost": null}, {"num": 88, "name": "Lachat d'en Haut – Balcon des Fiz", "desc": "מסלול בלקון מעל סאלאנש עם נוף ישיר על מסיף מון-בלאן ורמת פיז.", "difficulty": "Moderate", "walk": 4.0, "drive": 20, "cat": "pasture", "lat": 45.9555086, "lng": 6.6680662, "official": null, "cost": null}, {"num": 89, "name": "Pointe de Chavasse – Aravis", "desc": "עלייה בינונית דרך יערות ואלפגים לפסגה שקטה עם פנורמה על הארוויס.", "difficulty": "Moderate", "walk": 4.0, "drive": 35, "cat": "summit", "lat": 46.1758121, "lng": 6.5690635, "official": null, "cost": null}, {"num": 90, "name": "Promenade du Lac d'Anterne – Joux-Plaine", "desc": "עלייה בינונית ממישור ז'וקס לאגם הנפלא דאנטרן ברזרבת הטבע של פיז, עם נוף על מון-בלאן.", "difficulty": "Moderate", "walk": 4.0, "drive": 35, "cat": "lake", "lat": 45.9910503, "lng": 6.7978916, "official": null, "cost": null}, {"num": 91, "name": "Boucle des Alpages – Col de l'Avenaz", "desc": "לולאה מגוונת בין אלפגים ויערות עם עלייה לגובה קול דה לאוונאז, נוף פנורמי לכל עבר.", "difficulty": "Moderate", "walk": 4.0, "drive": 15, "cat": "summit", "lat": 45.892971, "lng": 6.558915, "official": null, "cost": null}, {"num": 92, "name": "Boucle de la Pointe de la Sambuy – Seythenex", "desc": "עלייה בינונית לפסגה עם נוף פנורמי לאגם אנסי ולאלפים, מהנה לכל הגילאים.", "difficulty": "Moderate", "walk": 4.0, "drive": 50, "cat": "summit", "lat": 45.691651, "lng": 6.265505, "official": null, "cost": null}, {"num": 93, "name": "Sallanches – Boucle du Mont Charvet", "desc": "עלייה למון-שארבה מכיוון Sallanches דרך יערות ומרעות, עם נוף על עמק הArve ומון-בלאן.", "difficulty": "Moderate", "walk": 4.0, "drive": 15, "cat": "summit", "lat": 45.942588, "lng": 6.5384589, "official": null, "cost": null}, {"num": 94, "name": "Pierre Fendue – Chalets de Mayère", "desc": "המסלול הפופולרי ביותר באזור קורדון, דרך אחוות אלפינית ונוף מרהיב. com.alltrails.www://https", "difficulty": "Moderate", "walk": 5.0, "drive": 5, "cat": "refuge", "lat": 45.950221, "lng": 6.5871809, "official": "http://www.refuge-mayeres.com/", "cost": null}];
+
+const WALK_ICON = "M12.2,3.2 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 M14,5.6 L12.8,13.5 M12.8,8.6 L9.5,7 M12.8,8.6 L16.3,10 M12.8,13.5 L9.2,19.8 M12.8,13.5 L16.5,18.6";
+
+const CATS = {
+  lake:      { label: "אגם",              color:"#2E6E8E", icon: WALK_ICON },
+  waterfall: { label: "מפל / קניון",       color:"#1E88A8", icon: WALK_ICON },
+  summit:    { label: "פסגה / רכס / מעבר", color:"#C1502E", icon: WALK_ICON },
+  refuge:    { label: "מקלט / שאלה",       color:"#8A5A2E", icon: WALK_ICON },
+  village:   { label: "כפר / אתר תרבות",   color:"#B8862E", icon: WALK_ICON },
+  pasture:   { label: "אלפאז' / רמה",      color:"#5E8C3E", icon: WALK_ICON },
+  trail:     { label: "מסלול הליכה כללי",  color:"#3F6B4E", icon: WALK_ICON }
+};
+
+function makeIcon(cat, num, hasCost){
+  const c = CATS[cat];
+  const costBadge = hasCost ? `
+      <div style="position:absolute;bottom:-3px;left:-5px;background:#B8862E;color:#fff;
+                  font-family:'Courier New', monospace;font-size:9px;font-weight:700;
+                  border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center;
+                  box-shadow:0 1px 3px rgba(0,0,0,0.4);border:1.5px solid #fff;">€</div>` : '';
+  const html = `
+    <div style="position:relative;width:34px;height:26px;">
+      <div style="width:34px;height:26px;border-radius:50%;
+                  background:${c.color};border:2.5px solid #fff;
+                  box-shadow:0 2px 5px rgba(0,0,0,0.4);
+                  display:flex;align-items:center;justify-content:center;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${c.icon}"/>
+        </svg>
+      </div>
+      <div style="position:absolute;top:-7px;right:-6px;background:#fff;color:${c.color};
+                  font-family:'Courier New', monospace;font-size:9.5px;font-weight:700;
+                  border-radius:8px;padding:1px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.3);border:1px solid ${c.color};">${num}</div>
+      ${costBadge}
+    </div>`;
+  return L.divIcon({ html, className:'my-divicon', iconSize:[34,26], iconAnchor:[17,13], popupAnchor:[0,-14] });
+}
+
+const map = L.map('map', { zoomControl:true }).setView([45.918, 6.607], 10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const state = { diff: new Set(['Easy','Moderate']), cats: new Set(Object.keys(CATS)) };
+const markers = [];
+
+DATA.forEach(d => {
+  const marker = L.marker([d.lat, d.lng], { icon: makeIcon(d.cat, d.num, !!d.cost) });
+  const diffHe = d.difficulty === 'Easy' ? 'קל' : 'בינוני';
+  const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}&travelmode=driving`;
+  const hasOfficial = !!d.official;
+  const siteUrl = hasOfficial ? d.official : `https://www.google.com/search?q=${encodeURIComponent(d.name + ' רנדונה הרי סבואה')}`;
+  const siteLabel = hasOfficial ? '🔗 אתר רשמי' : '🔍 חיפוש';
+  const costRow = d.cost ? `<div class="pop-cost">€ ${d.cost}</div>` : '';
+  marker.bindPopup(`
+    <div class="pop-num">#${d.num}</div>
+    <div class="pop-title">${d.name}</div>
+    <div class="pop-desc">${d.desc}</div>
+    <div class="pop-meta">
+      <span>🥾 ${diffHe}</span>
+      <span>⏱ ${d.walk} שעות</span>
+      <span>🚗 ${d.drive} דק'</span>
+      <span>${CATS[d.cat].label}</span>
+    </div>
+    ${costRow}
+    <div class="pop-links">
+      <a class="pop-btn nav" target="_blank" href="${navUrl}">ניווט</a>
+      <a class="pop-btn site ${hasOfficial ? '' : 'unofficial'}" target="_blank" href="${siteUrl}">${siteLabel}</a>
+    </div>
+  `);
+  marker._meta = d;
+  markers.push(marker);
+  marker.addTo(map);
+});
+
+function refresh(){
+  let visible = 0;
+  markers.forEach(m => {
+    const d = m._meta;
+    const show = state.diff.has(d.difficulty) && state.cats.has(d.cat);
+    if(show){ if(!map.hasLayer(m)) m.addTo(map); visible++; }
+    else { if(map.hasLayer(m)) map.removeLayer(m); }
+  });
+  document.getElementById('visible-count').textContent = visible;
+}
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const diff = chip.dataset.diff;
+    if(state.diff.has(diff)){ state.diff.delete(diff); chip.classList.remove('active'); }
+    else { state.diff.add(diff); chip.classList.add('active'); }
+    refresh();
+  });
+});
+
+const catListEl = document.getElementById('cat-list');
+Object.entries(CATS).forEach(([key, c]) => {
+  const count = DATA.filter(d => d.cat === key).length;
+  const row = document.createElement('div');
+  row.className = 'cat-item';
+  row.innerHTML = `
+    <div class="cat-badge" style="background:${c.color}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${c.icon}"/></svg>
+    </div>
+    <span>${c.label}</span>
+    <span class="cat-count">${count}</span>
+  `;
+  row.addEventListener('click', () => {
+    if(state.cats.has(key)){ state.cats.delete(key); row.classList.add('off'); }
+    else { state.cats.add(key); row.classList.remove('off'); }
+    refresh();
+  });
+  catListEl.appendChild(row);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1850 @@
+[
+  {
+    "name": "Hypermarché Carrefour Sallanches",
+    "desc": "היפרמרקט גדול של רשת קארפור, מתאים לקניות בכמות גדולה לקבוצה של",
+    "drive_min": 40,
+    "type": "איש.  10 סופרמרקט",
+    "website": "https://www.carrefour.fr/magasin/sallanches",
+    "category": "supermarket",
+    "lat": 45.95195,
+    "lng": 6.62739,
+    "place_id": "ChIJwYkAaWT-i0cRvP2jZCegh-8",
+    "hours": [
+      "Monday: 8:30 AM–8:30 PM",
+      "Tuesday: 8:30 AM–8:30 PM",
+      "Wednesday: 8:30 AM–8:30 PM",
+      "Thursday: 8:30 AM–8:30 PM",
+      "Friday: 8:30 AM–8:30 PM",
+      "Saturday: 8:30 AM–8:30 PM",
+      "Sunday: Closed"
+    ]
+  },
+  {
+    "name": "Boulangerie Demange",
+    "desc": "מאפייה אנטיסאנית מקומית ממוקמת על דרך קורדון עצמה, קרובה מאוד לנקודת המוצא.",
+    "drive_min": 5,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9232195,
+    "lng": 6.611906,
+    "place_id": "ChIJl0GpmjX8i0cRjFgosJ-EqUU",
+    "hours": [
+      "Mon-Sun: 7:00 AM–1:00 PM, 4:00–7:00 PM"
+    ]
+  },
+  {
+    "name": "Les Rzules de Cordon",
+    "desc": "מאפייה בוטיק מקומית בכפר קורדון, אידיאלית לקניית לחם טרי ומאפים סאבויאריים.",
+    "drive_min": 5,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9229783,
+    "lng": 6.6116781,
+    "place_id": "ChIJrc6JjjX8i0cRv5Dxx0oYeMM",
+    "hours": [
+      "Mon: 8:30–12:00",
+      "Tue,Thu-Sat: 8:30–12:00, 16:00–19:00",
+      "Wed: Closed",
+      "Sun: 8:30–12:15"
+    ]
+  },
+  {
+    "name": "Super U Passy",
+    "desc": "סופרמרקט בפאסי עם מגוון שירותים, מתאים לקניות יומיות לקבוצה גדולה.",
+    "drive_min": 15,
+    "type": "סופרמרקט",
+    "website": "https://www.u-magasins.com",
+    "category": "supermarket",
+    "lat": 45.91923,
+    "lng": 6.70447,
+    "place_id": "ChIJH82lnYpWiUcRCBzHKrhC-q8",
+    "hours": [
+      "Mon-Sat: 8:30 AM–8:00 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Le Fournil des Savoie",
+    "desc": "מאפייה אנטיסאנית בסאלאנש המתמחה בלחמים מסורתיים ומאפי סאבוי איכותיים.",
+    "drive_min": 12,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9395218,
+    "lng": 6.6298103,
+    "place_id": "ChIJvXXT79f9i0cR7hpuJqFe3_4",
+    "hours": []
+  },
+  {
+    "name": "Boulangerie des 4 Têtes",
+    "desc": "מאפייה עצמאית בסאלאנש עם מבחר עשיר של בגטים, מאפים וקינוחים מסורתיים.",
+    "drive_min": 12,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9395959,
+    "lng": 6.2298095,
+    "place_id": "ChIJ4exV89f9i0cRs147P91pso8",
+    "hours": [
+      "Mon-Sun: 6:00 AM–7:30 PM"
+    ]
+  },
+  {
+    "name": "La Part de Gourmandise",
+    "desc": "מאפייה-פטיסרי בוטיק בסאלאנש המציעה עוגות, מאפים וטעמי מונטבלאן מיוחדים.",
+    "drive_min": 12,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Intermarché Bonneville",
+    "desc": "סופרמרקט בבונוויל עם מגוון מוצרים רחב ומחירים תחרותיים.",
+    "drive_min": 25,
+    "type": "סופרמרקט",
+    "website": "https://www.intermarche.com",
+    "category": "supermarket",
+    "lat": 46.083337,
+    "lng": 6.402969,
+    "place_id": "ChIJ7_HvJ78LjEcRDfkWS5upk8U",
+    "hours": [
+      "Mon-Sat: 8:30 AM–7:45 PM",
+      "Sun: 8:30 AM–12:45 PM"
+    ]
+  },
+  {
+    "name": "Petit Biscuit",
+    "desc": "מאפייה-פטיסרי אנטיסאנית יוקרתית במז'ב המתמחה בשוקולד, לחם טרי ועוגות עדינות.",
+    "drive_min": 20,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "La Panière",
+    "desc": "מאפייה ופטיסרי מובילה בלב שמוני, פתוחה יומיום עם מבחר עשיר של מאפים אלפיניים.",
+    "drive_min": 35,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.944027,
+    "lng": 6.630146,
+    "place_id": "ChIJfSOpbxT_i0cRoshe4a7b9LA",
+    "hours": [
+      "Mon-Sun: 6:00 AM–8:00 PM"
+    ]
+  },
+  {
+    "name": "Grand Epagny - Auchan",
+    "desc": "מרכז קניות גדול באפאני ליד אנסי הכולל אושאן, חנויות רשת רבות ואזור שירותים מקיף.",
+    "drive_min": 55,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 45.9383894,
+    "lng": 6.0744908,
+    "place_id": "ChIJs0Lw8f-Ei0cRcbgTjDMR0Vk",
+    "hours": [
+      "Mon-Sat: 9:00 AM–7:30 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "Carrefour Market Morzine",
+    "desc": "סניף רשת קארפור מרקט במורזין, נגיש לקבוצות בביקור באזור פורט דו סולי.",
+    "drive_min": 45,
+    "type": "סופרמרקט",
+    "website": "https://www.carrefour.fr",
+    "category": "supermarket",
+    "lat": 46.17991,
+    "lng": 6.70698,
+    "place_id": "ChIJ4ynLfUMdjEcR00TN9ZA2O0M",
+    "hours": [
+      "Mon-Sun: 8:00 AM–8:00 PM"
+    ]
+  },
+  {
+    "name": "Centre Commercial Courier - Annecy",
+    "desc": "מרכז קניות מקורה במרכז אנסי עם מונופרי, FNAC, M&H וחנויות מובילות נוספות.",
+    "drive_min": 55,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 45.9042727,
+    "lng": 6.1233971,
+    "place_id": "ChIJ3V36-PaPi0cRxtia2QItzdA",
+    "hours": [
+      "Mon-Sat: 9:30 AM–7:30 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "Super U Chamonix Vallot",
+    "desc": "סופרמרקט בשמוני, שימושי לקניות בסיסיות לאחר ביקור בעמק מון-בלאן.",
+    "drive_min": 40,
+    "type": "סופרמרקט",
+    "website": "https://www.u-magasins.com",
+    "category": "supermarket",
+    "lat": 45.9245519,
+    "lng": 6.8696471,
+    "place_id": "ChIJUYGRaHZOiUcRlu3ULybQMZU",
+    "hours": [
+      "Mon-Sat: 8:00 AM–8:00 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "L'Île Roche",
+    "desc": "מרכז קניות מודרני בסאלאנש עם עשרות חנויות אופנה, אלקטרוניקה וציוד בית.",
+    "drive_min": 20,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 45.9550822,
+    "lng": 6.6286465,
+    "place_id": "ChIJKevHCGT-i0cR6Gdk7KEPkz0",
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Chez Richard",
+    "desc": "מאפייה-פטיסרי אומנותית בשמוני, עוגות ולחמים עשויים ביד.",
+    "drive_min": 35,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9228626,
+    "lng": 6.8690149,
+    "place_id": "ChIJ0QEBlnZOiUcRknsqqfpva8I",
+    "hours": [
+      "Mon-Sun: 7:00 AM–7:30 PM"
+    ]
+  },
+  {
+    "name": "Super U - Les Houches",
+    "desc": "סופרמרקט גדול עם חניה חופשית ותחנת דלק.",
+    "drive_min": 30,
+    "type": "סופרמרקט",
+    "website": "https://www.magasins-u.com",
+    "category": "supermarket",
+    "lat": 45.8957,
+    "lng": 6.80971,
+    "place_id": "ChIJG2A957VRiUcRUmhbvV5yT0k",
+    "hours": [
+      "Mon-Sat: 8:00 AM–7:30 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "L'Al'pain",
+    "desc": "מאפייה עצמאית בארז'נטייר, מפורסמת כטובה ביותר בעמק שמוני.",
+    "drive_min": 40,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9807654,
+    "lng": 6.9247334,
+    "place_id": "ChIJH9SEK75MiUcRPjSoQREmRIQ",
+    "hours": [
+      "Mon: Closed",
+      "Tue-Sun: 6:00 AM–7:00 PM"
+    ]
+  },
+  {
+    "name": "Intermarché - Cluses",
+    "desc": "סניף רשת אינטרמרשה בקלוז עם מגוון רחב של מוצרי מזון.",
+    "drive_min": 30,
+    "type": "סופרמרקט",
+    "website": "https://www.intermarche.com",
+    "category": "supermarket",
+    "lat": 46.08636,
+    "lng": 6.523462,
+    "place_id": "ChIJ7Tc-DBwGjEcR7vRI8p-yXXA",
+    "hours": [
+      "Mon-Sat: 8:30 AM–7:30 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Super U - Magland",
+    "desc": "סופרמרקט נוח בכביש הראשי לשמוני עם מוצרים מקומיים.",
+    "drive_min": 25,
+    "type": "סופרמרקט",
+    "website": "https://www.u-magasins.com",
+    "category": "supermarket",
+    "lat": 46.03817,
+    "lng": 6.61271,
+    "place_id": "ChIJLyGVPscAjEcRQ6AVnK51Ys8",
+    "hours": [
+      "Mon-Sun: 8:30 AM–8:00 PM"
+    ]
+  },
+  {
+    "name": "Boulangerie Artisanale de Combloux",
+    "desc": "מאפייה כפרית עצמאית בקומבלו עם לחמים ומאפים ביתיים.",
+    "drive_min": 15,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.895857,
+    "lng": 6.642306,
+    "place_id": "ChIJGXA-ZgD9i0cRiMIaX6oUphw",
+    "hours": [
+      "Mon: Closed",
+      "Tue-Sun: 7:00 AM–7:00 PM"
+    ]
+  },
+  {
+    "name": "Carrefour Market - Saint-Julien-en-Genevois",
+    "desc": "סניף רשת קרפור מארקט קרוב לגבול שווייץ, קניות נוחות לקבוצות.",
+    "drive_min": 90,
+    "type": "סופרמרקט",
+    "website": "https://www.carrefour.fr",
+    "category": "supermarket",
+    "lat": 46.14468,
+    "lng": 6.07997,
+    "place_id": "ChIJFQ4n33R8jEcRKOlTMcpQYkw",
+    "hours": [
+      "Mon-Sat: 8:30 AM–7:30 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Boulangerie Artisanale Megève centre",
+    "desc": "מאפייה עצמאית בלב מז'ב, ויינואזרי ופטיסרי סאבואיארדים מסורתיים.",
+    "drive_min": 20,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.8618426,
+    "lng": 6.6187012,
+    "place_id": "ChIJCVEKqTbji0cRcImF08WH4JA",
+    "hours": [
+      "Mon-Sat: 8:00 AM–7:30 PM",
+      "Sun: 8:00 AM–7:00 PM"
+    ]
+  },
+  {
+    "name": "Centre Commercial Courier - Cluses",
+    "desc": "מתחם קניות עם חנויות מגוונות בקלוז, מתאים לכל הגילאים.",
+    "drive_min": 30,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 45.9042727,
+    "lng": 6.1233971,
+    "place_id": "ChIJ3V36-PaPi0cRxtia2QItzdA",
+    "hours": [
+      "Mon-Sat: 9:30 AM–7:30 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "Hypermarché Carrefour Albertville",
+    "desc": "היפרמרקט גדול של רשת קארפור עם מבחר רחב בעיר אלברטויל.",
+    "drive_min": 25,
+    "type": "סופרמרקט",
+    "website": "https://www.carrefour.fr",
+    "category": "supermarket",
+    "lat": 45.6650382,
+    "lng": 6.3921688,
+    "place_id": "ChIJx59d9w_Di0cRY1uayhKwpew",
+    "hours": [
+      "Mon-Sat: 8:30 AM–7:30 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Super U Rumilly",
+    "desc": "היפרמרקט גדול של רשת Super U עם שירות דרייב ורכב להשכרה.",
+    "drive_min": 55,
+    "type": "סופרמרקט",
+    "website": "https://www.u-magasins.com",
+    "category": "supermarket",
+    "lat": 45.85587,
+    "lng": 5.94785,
+    "place_id": "ChIJkUNW1cx5i0cRXWWHMEQmDlM",
+    "hours": [
+      "Mon-Sat: 8:30 AM–8:30 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Carrefour Market Annemasse",
+    "desc": "סופרמרקט רשת נוח בעיר אנמאס הסמוכה לז'נבה.",
+    "drive_min": 65,
+    "type": "סופרמרקט",
+    "website": "https://www.carrefour.fr",
+    "category": "supermarket",
+    "lat": 46.19596,
+    "lng": 6.24329,
+    "place_id": "ChIJq4nsvwZvjEcRb80ZJyiM85U",
+    "hours": [
+      "Mon-Sat: 8:30 AM–7:30/8:00 PM",
+      "Sun: 9:00 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Hyper U Thonon-les-Bains",
+    "desc": "היפרמרקט גדול של רשת U ליד אגם למאן בת'ונון.",
+    "drive_min": 80,
+    "type": "סופרמרקט",
+    "website": "https://www.magasins-u.com",
+    "category": "supermarket",
+    "lat": 46.391155,
+    "lng": 6.5248585,
+    "place_id": "ChIJWaW4x7g9jEcRMtppj52Xu1o",
+    "hours": [
+      "Mon-Sat: 8:30 AM–8:30 PM",
+      "Sun: 9:00 AM–12:15 PM"
+    ]
+  },
+  {
+    "name": "Netto La Roche-sur-Foron",
+    "desc": "סופרמרקט דיסקאונט של רשת Netto במחירים נוחים מאוד.",
+    "drive_min": 40,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": 46.077417,
+    "lng": 6.304695,
+    "place_id": "ChIJVRvlmxh1jEcRtwl4f8a7jCk",
+    "hours": [
+      "Mon-Sat: 8:30 AM–7:30 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Centre Commercial Chamnord - Chambéry",
+    "desc": "מרכז קניות גדול ומגוון עם עשרות חנויות בשמברי.",
+    "drive_min": 95,
+    "type": "מרכז קניות",
+    "website": "https://www.chamnord.com",
+    "category": "mall",
+    "lat": 45.5922877,
+    "lng": 5.9006585,
+    "place_id": "ChIJcZQLx3Koi0cRN5dQyfB0Pgg",
+    "hours": [
+      "Mon-Sat: 9:30 AM–7:30 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "Centre Commercial Porte Sud - Annemasse",
+    "desc": "מרכז קניות עם חנויות מגוונות בפאתי אנמאס ליד גבול שוויץ.",
+    "drive_min": 65,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 46.1965216,
+    "lng": 6.2363251,
+    "place_id": "ChIJ62FNISlujEcR43Lv0r5xIfY",
+    "hours": [
+      "Mon-Sun: 10:00 AM–7:00 PM"
+    ]
+  },
+  {
+    "name": "Centre Commercial Val d'Europe - Cran-Gevrier",
+    "desc": "מתחם קניות עירוני בקראן-ז'בריה פרבר של אנסי.",
+    "drive_min": 55,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 45.8764185,
+    "lng": 6.0899086,
+    "place_id": "ChIJQQ5S8cGai0cRrZ_4zYQlAf0",
+    "hours": [
+      "Mon-Sat: 9:30 AM–7:30 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "Boulangerie Alpin - Albertville",
+    "desc": "מאפייה עצמאית מקומית עם מוצרי מאפה ספיציאליטה סבוארדית.",
+    "drive_min": 25,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.665655,
+    "lng": 6.39006,
+    "place_id": "ChIJoaNGHXLDi0cR3DoUiF0Gq0A",
+    "hours": [
+      "Mon-Sun: 5:30 AM–8:30 PM"
+    ]
+  },
+  {
+    "name": "Boulangerie du Marché - La Roche-sur-Foron",
+    "desc": "מאפייה בוטיק עצמאית ליד השוק המסורתי של לה-רוש-סיר-פורון.",
+    "drive_min": 40,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 46.0692923,
+    "lng": 6.3073236,
+    "place_id": "ChIJ1db4cJB1jEcR4L8iZ7emwSg",
+    "hours": [
+      "Mon-Sun: 5:00 AM–7:30 PM"
+    ]
+  },
+  {
+    "name": "E.Leclerc Sallanches",
+    "desc": "היפרמרקט רשת לקלרק הצרפתית, מגוון רחב ומחירים תחרותיים.",
+    "drive_min": 10,
+    "type": "סופרמרקט",
+    "website": "https://www.e.leclerc",
+    "category": "supermarket",
+    "lat": 45.93913,
+    "lng": 6.64174,
+    "place_id": "ChIJ2XW6Nd7_i0cRIaiSq7xJU1E",
+    "hours": [
+      "Varies by day, see store"
+    ]
+  },
+  {
+    "name": "Lidl Cluses",
+    "desc": "סניף רשת הדיסקאונט הגרמנית, מחירים נמוכים ומגוון סביר.",
+    "drive_min": 20,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": 46.06913,
+    "lng": 6.5844,
+    "place_id": "ChIJF3lK3MIGjEcR9x8NTb-73Gc",
+    "hours": [
+      "Mon-Sat: 8:30 AM–7:30 PM",
+      "Sun: 8:30 AM–12:15 PM"
+    ]
+  },
+  {
+    "name": "Boulangerie Aristide",
+    "desc": "מאפייה אורגנית עצמאית באנסי, לחם על בסיס שמרי בר בלבד.",
+    "drive_min": 55,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.8989297,
+    "lng": 6.1219454,
+    "place_id": "ChIJ2TlAVgSPi0cRYT-b8IqlJGo",
+    "hours": [
+      "Mon: Closed",
+      "Tue-Fri: 10:00 AM–7:00 PM",
+      "Sat: 9:00 AM–6:00 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "Boulangerie Chevallier",
+    "desc": "מאפייה-פטיסרי ותיקה ועצמאית במרכז אנסי, מגוון עשיר.",
+    "drive_min": 55,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9098299,
+    "lng": 6.1378936,
+    "place_id": "ChIJ82QpwZKPi0cRAMHemkxR3VM",
+    "hours": [
+      "Mon-Sun: 6:00 AM–8:00 PM"
+    ]
+  },
+  {
+    "name": "La Bona Forna",
+    "desc": "מאפייה אומנותית עצמאית ב-Vaulx, אפייה בתנור עצים מ-1998.",
+    "drive_min": 50,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9288192,
+    "lng": 5.9982591,
+    "place_id": "ChIJo9rs6wKDi0cRGDYHXjq80VQ",
+    "hours": []
+  },
+  {
+    "name": "Super U Marignier",
+    "desc": "סניף רשת U Super עם מחלקות טרי מסורתיות ומוצרים אזוריים.",
+    "drive_min": 25,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": 46.08024,
+    "lng": 6.50185,
+    "place_id": "ChIJB4r8UZYIjEcRK3E_ZaZfCgs",
+    "hours": [
+      "Mon-Sat: 8:30 AM–8:00 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "Centre Commercial Revard Sud - Clarafond-Drumettaz",
+    "desc": "מתחם קניות גדול עם היפרמרקט, פרמצייה, סוכנות נסיעות ומסעדה.",
+    "drive_min": 90,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 45.6554778,
+    "lng": 5.9117025,
+    "place_id": "ChIJi6pu9Wqni0cRzdT7Bn_xxgs",
+    "hours": [
+      "Mon-Sat: 8:30 AM–8:00 PM",
+      "Sun: 8:30 AM–12:00 PM"
+    ]
+  },
+  {
+    "name": "Intermarché Sallanches",
+    "desc": "סניף רשת Intermarché הקרוב לקורדון, נוח לקבוצות גדולות.",
+    "drive_min": 12,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": 45.9042745,
+    "lng": 6.682653,
+    "place_id": "ChIJm3RFeUlWiUcRdnv8-J3IuTs",
+    "hours": [
+      "Mon-Sat: 8:30 AM–8:00 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Le Petit Boulanger de Montagne",
+    "desc": "מאפייה אומנותית עצמאית בקומבלו, לחם מסורתי הרי ידיים.",
+    "drive_min": 15,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.895857,
+    "lng": 6.642306,
+    "place_id": "ChIJGXA-ZgD9i0cRiMIaX6oUphw",
+    "hours": [
+      "Mon: Closed",
+      "Tue-Sun: 7:00 AM–7:00 PM"
+    ]
+  },
+  {
+    "name": "Boulangerie du Fournil du Plateau",
+    "desc": "מאפייה משפחתית עצמאית ותיקה, מוצרים טריים ואפויים מדי יום.",
+    "drive_min": 30,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9391445,
+    "lng": 6.7067,
+    "place_id": "ChIJHV6BCytUiUcRJzPp_EPn69o",
+    "hours": [
+      "Mon: 7:30–13:00, 15:30–19:30",
+      "Tue,Thu-Sun: 7:15–13:00, 15:30–19:00",
+      "Wed: Closed"
+    ]
+  },
+  {
+    "name": "Le Fournil Chamoniard",
+    "desc": "מאפייה אומנותית עצמאית בלב שמוני, ידועה בלחמים ומאפים טריים.",
+    "drive_min": 45,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.916686,
+    "lng": 6.862599,
+    "place_id": "ChIJL-cee21OiUcRgu-Kj8dBeho",
+    "hours": [
+      "Mon-Sun: 6:30 AM–7:00 PM"
+    ]
+  },
+  {
+    "name": "Boulangerie Tiffanie - Samoëns",
+    "desc": "מאפייה בוטיק בסאמואן עם שני סניפים, מיוחדת בקרואסונים ומאפי ספטימונטן.",
+    "drive_min": 40,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 46.081603,
+    "lng": 6.725362,
+    "place_id": "ChIJfW4g4SOqjkcRU89WLIUYBSQ",
+    "hours": [
+      "Mon-Sun: 6:30 AM–7:30 PM"
+    ]
+  },
+  {
+    "name": "Boulangerie Pâtisserie Reibel - Évian-les-Bains",
+    "desc": "מאפייה-שוקולטרייה אומנותית מוערכת באוויאן, עם מאפים עדינים ושוקולדים.",
+    "drive_min": 75,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 46.4005485,
+    "lng": 6.5870795,
+    "place_id": "ChIJs54KmKs8jEcRaUMRQxmF8zM",
+    "hours": [
+      "Mon-Wed,Fri-Sun: 7:00 AM–7:00 PM",
+      "Thu: Closed"
+    ]
+  },
+  {
+    "name": "Boulangerie Beaudelin - Sallanches",
+    "desc": "מאפייה אומנותית משפחתית בסאלאנש, עם לחמים ומאפים עשויים במקום.",
+    "drive_min": 15,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.9384993,
+    "lng": 6.6331195,
+    "place_id": "ChIJDT-_V9j9i0cRooVuR2qABkE",
+    "hours": [
+      "Mon-Sat: 6:00 AM–7:30 PM",
+      "Sun: 6:00 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Pains et Compagnie - Sallanches",
+    "desc": "מאפייה עצמאית בסאלאנש, מתמחה בלחמי שאור ופסטרי מקומי.",
+    "drive_min": 15,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.935606,
+    "lng": 6.6326519,
+    "place_id": "ChIJMYc_gNn9i0cRZytuJOtIENk",
+    "hours": [
+      "Mon-Wed,Fri-Sat: 6:30 AM–7:30 PM",
+      "Thu: Closed",
+      "Sun: 6:30 AM–1:00 PM"
+    ]
+  },
+  {
+    "name": "Centre Commercial Le Warrans - Sallanches",
+    "desc": "מרכז קניות גדול בסאלאנש עם עשרות חנויות, מסעדות וסינמה.",
+    "drive_min": 15,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 45.9513182,
+    "lng": 6.6304435,
+    "place_id": "ChIJnbM86WT-i0cRjDSmykrDn9Y",
+    "hours": []
+  },
+  {
+    "name": "Commercial Centre - Parc Chablais",
+    "desc": "מרכז קניות מודרני בתאנון-לה-בן עם בוטיקים, מסעדות ואנימציות עונתיות.",
+    "drive_min": 70,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Commercial Centre - Vitam Neydens",
+    "desc": "מתחם קניות ופנאי בניידן, כולל היפרמרקט Migros, מסעדות ומתקני ספא.",
+    "drive_min": 80,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 46.1220915,
+    "lng": 6.0953559,
+    "place_id": "ChIJk9QdW195jEcRNUzZAlE5lqw",
+    "hours": [
+      "Mon-Fri: 9:30 AM–8:00 PM",
+      "Sat: 9:00 AM–8:00 PM",
+      "Sun: 8:30 AM–8:00 PM"
+    ]
+  },
+  {
+    "name": "E.Leclerc Ferney-Voltaire",
+    "desc": "היפרמרקט לקלרק גדול בפרני-וולטר, סמוך לגבול שוויץ.",
+    "drive_min": 90,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": 46.244414,
+    "lng": 6.0965431,
+    "place_id": "ChIJLR32n4RjjEcR9N6RBE4WE0A",
+    "hours": [
+      "Mon-Sat: 8:30 AM–8:30 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "Super U Shopping - Étrembières",
+    "desc": "סופרמרקט U Super במתחם קניות על גבול ז'נבה, עם גלריה מסחרית.",
+    "drive_min": 85,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": 46.180804,
+    "lng": 6.2326557,
+    "place_id": "ChIJS1YpUDNwjEcRHCJvze8BonE",
+    "hours": [
+      "Mon-Sat: 8:30 AM–8:30 PM",
+      "Sun: 8:30 AM–12:30 PM"
+    ]
+  },
+  {
+    "name": "Le Fournil de Megève",
+    "desc": "מאפייה אומנותית עצמאית בלב מז'ב, מומלצת לכל הגילאים.",
+    "drive_min": 20,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.8619757,
+    "lng": 6.6186009,
+    "place_id": "ChIJlRP9jsvii0cRn-rzzoqwtek",
+    "hours": [
+      "Mon-Sat: 6:00 AM–7:30 PM",
+      "Sun: 6:00 AM–1:00 PM"
+    ]
+  },
+  {
+    "name": "Gourmandises & Pains",
+    "desc": "מאפייה-פטיסרי עצמאית במז'ב עם מגוון לחמים ומאפים מקומיים.",
+    "drive_min": 22,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie de Saint-Gervais-les-Bains",
+    "desc": "מאפייה כפרית עצמאית בסן-ז'רבה, קרובה ונגישה לכל הקבוצה.",
+    "drive_min": 25,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": 45.8923322,
+    "lng": 6.7116705,
+    "place_id": "ChIJO9NNdklXiUcR9nG8cXvgxK0",
+    "hours": [
+      "Mon-Sun: 7:30 AM–7:00 PM"
+    ]
+  },
+  {
+    "name": "Central Parc Grand Épagny",
+    "desc": "מרכז קניות מודרני ומגוון עם חנויות, מסעדות ואטרקציות לכל הגילאים.",
+    "drive_min": 55,
+    "type": "מרכז קניות",
+    "website": "https://www.centralparcgrandepagny.com",
+    "category": "mall",
+    "lat": 45.9346214,
+    "lng": 6.0796454,
+    "place_id": "ChIJE2XQTgCFi0cRGSM2PhiNHDI",
+    "hours": [
+      "Mon-Fri: 10:00 AM–7:00 PM",
+      "Sat: 10:00 AM–8:00 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "Hypermarché Carrefour Annecy",
+    "desc": "היפרמרקט קארפור גדול וקרוב למרכז אנסי, אידאלי לקניות לקבוצה גדולה.",
+    "drive_min": 55,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": 45.92504,
+    "lng": 6.12484,
+    "place_id": "ChIJg-VIDH6Fi0cRZYTx9wT0ej0",
+    "hours": [
+      "Mon-Fri: 8:30 AM–9:30 PM",
+      "Sat: 8:30 AM–9:00 PM",
+      "Sun: 8:30 AM–12:15 PM"
+    ]
+  },
+  {
+    "name": "La Galerie Val Semnoz - Seynod",
+    "desc": "מרכז קניות רב-חנויות בסינוד, עם חניה נוחה ומתאים לקבוצות גדולות.",
+    "drive_min": 60,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": 45.8764185,
+    "lng": 6.0899086,
+    "place_id": "ChIJQQ5S8cGai0cRrZ_4zYQlAf0",
+    "hours": [
+      "Mon-Sat: 9:30 AM–7:30 PM",
+      "Sun: Closed"
+    ]
+  },
+  {
+    "name": "E.Leclerc Thônes",
+    "desc": "סניף לקלרק נוח בת'ון, מתאים לאספקת מזון לקבוצה גדולה.",
+    "drive_min": 45,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie du Village - Notre-Dame-de-Bellecombe",
+    "desc": "מאפייה כפרית עצמאית בכפר נוף ציורי, חווית אפייה הררית אותנטית.",
+    "drive_min": 18,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Super U Faverges",
+    "desc": "סופרמרקט U Super נוח בפברז', מתאים לרכישות גדולות לקבצה.",
+    "drive_min": 65,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Artisanale - Saint-Jean-de-Sixt",
+    "desc": "מאפייה עצמאית בלב כפר הרים, עם לחמים מסורתיים ומאפים ביתיים.",
+    "drive_min": 40,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Aushopping Grand Épagny",
+    "desc": "מרכז קניות גדול עם מגוון חנויות אופנה, ספורט ומסעדות, מתאים לכל הגילאים.",
+    "drive_min": 55,
+    "type": "מרכז קניות",
+    "website": "https://www.aushopping.fr/centre/epagny-grand",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Commercial Centre Campagnes Vertes",
+    "desc": "מרכז קניות עם סופרמרקט, בוטיקים ומסעדות, נגיש ועם חניה חינם.",
+    "drive_min": 60,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Lidl Sallanches",
+    "desc": "סניף רשת Lidl הגרמנית, מחירים נמוכים, מתאים לקניות גדולות לקבוצה.",
+    "drive_min": 15,
+    "type": "סופרמרקט",
+    "website": "https://www.lidl.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Carrefour Market Bonneville",
+    "desc": "סניף רשת Carrefour Market בבונוויל, מגוון רחב ונוח לחניה.",
+    "drive_min": 30,
+    "type": "סופרמרקט",
+    "website": "https://www.carrefour.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie du Mont Blanc",
+    "desc": "מאפייה עצמאית בפאסי, לחם כפרי ומאפים עם נוף להר מון בלאן.",
+    "drive_min": 12,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Le Four du Moulin",
+    "desc": "מאפייה בוטיק עצמאית באראש-לה-פראס, לחם מסורתי ומאפים סאבויארדיים.",
+    "drive_min": 35,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Lidl Bonneville",
+    "desc": "סניף Lidl נוח בבונוויל, מחירים זולים ומגוון טוב לקבוצה גדולה.",
+    "drive_min": 30,
+    "type": "סופרמרקט",
+    "website": "https://www.lidl.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie de la Vallée",
+    "desc": "מאפייה עצמאית בסלאנש, לחם טרי ומאפים ביתיים בלב העיירה.",
+    "drive_min": 15,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Commercial Centre Balexert",
+    "desc": "קניון גדול בז'נבה שוויץ, עשרות חנויות בינלאומיות, מתאים לקניות גדולות.",
+    "drive_min": 90,
+    "type": "קניון",
+    "website": "https://www.balexert.ch",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Netto Anthy-sur-Léman",
+    "desc": "סניף רשת Netto באנטי-סור-למאן, קרוב לאגם ז'נבה, מחירים משתלמים.",
+    "drive_min": 75,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Gandy Au Pain d'Antan",
+    "desc": "מאפייה אומנותית עצמאית מובילה בסאלאנש, פרסים ומוניטין קומי.",
+    "drive_min": 10,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie du Noiret",
+    "desc": "מאפייה בוטיק עצמאית בפאסי, לחמים מקמח מקומי מיוצרים במקום.",
+    "drive_min": 12,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Au Coin du Four",
+    "desc": "מאפייה עצמאית בקלוז, מספר סניפים עצמאיים באזור עמק לארב.",
+    "drive_min": 20,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Pâtisserie des Contamines",
+    "desc": "מאפייה כפרית עצמאית בלה-קונטמין-מונז'ואה, פתיות ולחמים הרריים.",
+    "drive_min": 30,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Lidl Annecy",
+    "desc": "סניף רשת Lidl הגרמנית, מחירים נמוכים ומגוון רחב.",
+    "drive_min": 55,
+    "type": "סופרמרקט",
+    "website": "https://www.lidl.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "E.Leclerc Annemasse",
+    "desc": "היפרמרקט גדול של רשת Leclerc.E בעיר אנמאס ליד גנבה.",
+    "drive_min": 65,
+    "type": "סופרמרקט",
+    "website": "https://www.e.leclerc",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Carrefour Market Saint-Gervais-les-Bains",
+    "desc": "סניף נוח של רשת Carrefour Market בעיר המרפא סן-ז'רבה.",
+    "drive_min": 25,
+    "type": "סופרמרקט",
+    "website": "https://www.carrefour.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Commercial Centre Aqualis - Aix-les-Bains",
+    "desc": "מתחם קניות מגוון בעיר נופש אקס-לה-בן על שפת האגם.",
+    "drive_min": 75,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Commercial Centre Cité - Cluses",
+    "desc": "מרכז קניות מקומי בלב קלוז, מספר חנויות שירות ומזון.",
+    "drive_min": 22,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Artisanale de Mont-Saxonnex",
+    "desc": "מאפייה כפרית עצמאית בכפר מון-סקסונה בלב הגבעות הסבואאיות.",
+    "drive_min": 35,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Olive et Val",
+    "desc": "מאפייה אומנותית עצמאית בלב שמוני, לחמים טריים ומאפים מסורתיים.",
+    "drive_min": 25,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Super U - Saint-Pierre-en-Faucigny",
+    "desc": "סופרמרקט רשת U Super נוח עם מגוון רחב של מוצרים לכל הגילאים.",
+    "drive_min": 20,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "La Galerie Géant - Annemasse",
+    "desc": "מרכז קניות גדול עם למעלה מ-40 חנויות, קרוב לגבול שוויץ.",
+    "drive_min": 75,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Supermarché Auchan - Viuz-en-Sallaz",
+    "desc": "סניף רשת Auchan עם מגוון מוצרים ומחירים נגישים לכל המשפחה.",
+    "drive_min": 45,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Intermarché Thonon-les-Bains",
+    "desc": "סניף רשת Intermarché גדול בעיר תוניון על שפת אגם למן.",
+    "drive_min": 70,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "E.Leclerc Aix-les-Bains",
+    "desc": "היפרמרקט Leclerc.E נגיש עם חניה גדולה ומתאים לקבוצות.",
+    "drive_min": 90,
+    "type": "סופרמרקט",
+    "website": "https://www.e.leclerc",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Artisanale Le Grand-Bornand",
+    "desc": "מאפייה עצמאית בכפר הרים קסום, מוצרי מאפה מסורתיים של סבואה.",
+    "drive_min": 50,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Pâtisserie Zanin - Cluses",
+    "desc": "מאפייה-פטיסרי ומאפייה אומנותית עצמאית עם מוצרי שוקולד ועוגות מיוחדות.",
+    "drive_min": 20,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Carrefour Market Morcy - Thonon-les-Bains",
+    "desc": "סניף שכונתי נוח לקניות יומיומיות בתוניון.",
+    "drive_min": 70,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Le Fournil Savoyard - Annecy",
+    "desc": "מאפייה אורגנית עצמאית בסגנון ביו, לחמים בתסיסה טבעית ומוצרים איכותיים.",
+    "drive_min": 60,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Chocola'thé",
+    "desc": "מאפייה פטיסרי בוטיק עצמאית בסאלאנש עם יצירות שוקולד ועוגות עונתיות מרהיבות.",
+    "drive_min": 15,
+    "type": "מאפייה",
+    "website": "https://www.sallanches-chocolathe.com",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Saint-Hubert",
+    "desc": "מאפייה מסורתית עצמאית במרכז שמוני עם לחמים ומאפים ביתיים.",
+    "drive_min": 30,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie du Fournil du Loup",
+    "desc": "מאפייה אומנותית עצמאית חדשה בלה-רוש-סור-פורון, נפתחה ב-2024.",
+    "drive_min": 55,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Artisanale - Lullin",
+    "desc": "מאפייה-פטיסרי-שוקולטרי עצמאית בלב כפר לולן עם מוצרים מסורתיים.",
+    "drive_min": 70,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Lidl Albertville",
+    "desc": "סניף רשת Lidl באלברטוויל, נוח לקניות מהירות ובמחירים טובים.",
+    "drive_min": 40,
+    "type": "סופרמרקט",
+    "website": "https://www.lidl.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Carrefour Market Megève",
+    "desc": "סניף רשת Carrefour Market במז'ב, אידיאלי לקניות יומיומיות.",
+    "drive_min": 25,
+    "type": "סופרמרקט",
+    "website": "https://www.carrefour.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "E.Leclerc Cluses",
+    "desc": "סניף רשת Leclerc.E בקלוז עם מגוון רחב ומחירים תחרותיים.",
+    "drive_min": 35,
+    "type": "סופרמרקט",
+    "website": "https://www.e.leclerc",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Galeries Lafayette Annecy",
+    "desc": "קניון גלריות לאפייט אנסי, עשרות חנויות מותגים ובוטיקים לכל הגילאים.",
+    "drive_min": 60,
+    "type": "קניון",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Commercial Centre Segny II",
+    "desc": "מרכז קניות בסניי ליד הגבול השוויצרי עם מגוון חנויות ושירותים.",
+    "drive_min": 90,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Entre 2 Fournées",
+    "desc": "מאפייה עצמאית חדשה בקלוז, נפתחה ב-2023, מאפייה עם לחמי מחמצת ומאפים בוטיקיים.",
+    "drive_min": 35,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Le Fournil de Combloux",
+    "desc": "מאפייה-פטיסרי עצמאית במרכז כפר קומבלו, אידיאלית לכל הגילאים.",
+    "drive_min": 15,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "La Boulangerie du Mazot - Boulanger Christophe Lucet",
+    "desc": "מאפייה אומנותית עצמאית בסאלאנש, פופולרית אצל מטיילים לשמוני.",
+    "drive_min": 10,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Monoprix Chamonix",
+    "desc": "סופרמרקט רשת עירוני בלב שמוני, מתאים לקניות לקבוצה גדולה.",
+    "drive_min": 35,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Carrefour Market Centre Annecy",
+    "desc": "סניף רשת קארפור במרכז אנסי, מגוון רחב לכל הגילאים.",
+    "drive_min": 55,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Commercial Centre de l'Epine - Cognin",
+    "desc": "מרכז קניות גדול ליד שמברי עם חנויות מגוונות ומסעדות.",
+    "drive_min": 105,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Lidl Megève",
+    "desc": "סופרמרקט רשת ליד אצל מז'ב, אידיאלי לקניות בסיסיות לקבוצה.",
+    "drive_min": 20,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie du Fournil - Combloux",
+    "desc": "מאפייה משפחתית עצמאית בכפר קומבלו עם לחם ומאפים ביתיים.",
+    "drive_min": 15,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie Artisanale centre Passy",
+    "desc": "מאפייה עצמאית במרכז פאסי, נוחה לעצירה עם ילדים וקשישים.",
+    "drive_min": 12,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "E.Leclerc Albertville",
+    "desc": "היפרמרקט לקלרק גדול באלברטוויל עם מגוון עצום לקבוצות.",
+    "drive_min": 40,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Lulu & Matt",
+    "desc": "מאפייה אמנותית בסוויר עם לחם מחמצת אורגני, השתתפה בתוכנית Meilleure Boulangerie de France 2025.",
+    "drive_min": 75,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Maison Panatier",
+    "desc": "מאפייה משפחתית בלב הכפר בנווה של אגם אנסי, בגטים קריספיים ולחמים מיוחדים.",
+    "drive_min": 80,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Aux Petits Gourmands",
+    "desc": "מאפייה-פטיסרי אמנותית במרכז שמוני, עם מוצרים טריים ביתיים לכל הגילאים.",
+    "drive_min": 40,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Intermarché - Vétraz-Monthoux",
+    "desc": "סניף רשת Intermarché הסמוך לאנמאס עם מבחר רחב ומחירים נגישים לקבוצות גדולות.",
+    "drive_min": 85,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Carrefour Market - Groisy",
+    "desc": "סניף Market Carrefour בגרואזי, נוח לקנייה יומיומית בדרך לאנסי.",
+    "drive_min": 80,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Super U - Doussard",
+    "desc": "סופרמרקט ברשת U Super בדוסאר, עם מוצרים אזוריים ומחלקת קצביה וגבינות לפי הזמנה.",
+    "drive_min": 90,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Commercial Centre Alliance - Archamps",
+    "desc": "מרכז קניות גדול בארשאן, הסמוך לגבול שווייץ, עם מגוון חנויות ושירותים.",
+    "drive_min": 95,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "SCM Cabinet de l'Étoile - Thonon-les-Bains",
+    "desc": "מרכז קניות בתונון-לה-בן עם חנויות מגוונות, חניה חינם ואזור משחקים לילדים.",
+    "drive_min": 90,
+    "type": "מרכז קניות",
+    "website": "",
+    "category": "mall",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Lidl - Thônes",
+    "desc": "סניף רשת Lidl בעיירת תון, אידיאלי לקניה מהירה ומשתלמת לקבוצה גדולה.",
+    "drive_min": 80,
+    "type": "סופרמרקט",
+    "website": "",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "La Tartine - Doussard",
+    "desc": "מאפייה אמנותית עם לחם מחמצת אפוי בעצים, פופולרית בקרב רוכבי אופניים וטיילים.",
+    "drive_min": 90,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Maison Thomas-Vuattoux",
+    "desc": "מאפייה משפחתית עצמאית ותיקה משנת",
+    "drive_min": 1932,
+    "type": "במורזין, עם פטיסרי ושוקולטרי. 55 מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Aux Délices de Megève",
+    "desc": "מאפייה עצמאית בקומבלו, לחמים ומאפים טריים עם טעם מקוי.",
+    "drive_min": 25,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Boulangerie du Giffre",
+    "desc": "מאפייה אנושית ועצמאית בלב עמק הגיפר בסמואנס.",
+    "drive_min": 65,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Comme au Bon Vieux Temps",
+    "desc": "מאפייה אנושית כפרית עצמאית בכפר ורשה, לחמים מסורתיים.",
+    "drive_min": 60,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "La Pointe Percée",
+    "desc": "מאפייה בוטיק עצמאית בקומבלו, מוצרים אנושיים ומקומיים לכל הגילאים.",
+    "drive_min": 20,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Lidl Annecy-le-Vieux",
+    "desc": "סניף רשת Lidl בפרבר אנסי-לה-ויה, מחירים נגישים ומגוון רחב.",
+    "drive_min": 55,
+    "type": "סופרמרקט",
+    "website": "https://www.lidl.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Carrefour Market Cluses Centre",
+    "desc": "סניף רשת Carrefour Market בלב העיר קלוז, נוח לעצירה מהירה.",
+    "drive_min": 30,
+    "type": "סופרמרקט",
+    "website": "https://www.carrefour.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Super U Samoëns",
+    "desc": "סניף רשת Super U בסמואנס, מתאים לקניות לקבוצות גדולות.",
+    "drive_min": 60,
+    "type": "סופרמרקט",
+    "website": "https://www.super-u.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Cacao & Gâteau",
+    "desc": "מאפייה-פטיסרי עצמאית בסאלאנש עם שוקולדים, קונדיטוריה וויינואזרי אומנותיים.",
+    "drive_min": 10,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Netto La Balme-de-Sillingy",
+    "desc": "סניף רשת Netto עם מחירי דיסקאונט ומגוון רחב של מוצרי מזון.",
+    "drive_min": 55,
+    "type": "סופרמרקט",
+    "website": "https://www.netto.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Netto Gaillard",
+    "desc": "סניף רשת Netto דיסקאונט בגאיאר, קרוב לגבול שוויץ.",
+    "drive_min": 75,
+    "type": "סופרמרקט",
+    "website": "https://www.netto.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Netto Saint-Jeoire",
+    "desc": "סניף רשת Netto בסן-ז'ואר עם מוצרים טריים ומחירים נגישים.",
+    "drive_min": 40,
+    "type": "סופרמרקט",
+    "website": "https://www.netto.fr",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Pâtisserie-Boulangerie du Plateau d'Assy",
+    "desc": "מאפייה משפחתית ועצמאית בפסי, לחם ביתי ומוצרים טריים מדי יום.",
+    "drive_min": 15,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Le Fournil",
+    "desc": "מאפייה אומנותית קטנה בקומבלו עם לחמים מסורתיים וקונדיטוריה.",
+    "drive_min": 12,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "S. Allard Fines Patisseries",
+    "desc": "פטיסרי עדינה ומקומית בדומאנסי עם קינוחים עונתיים וייחודיים.",
+    "drive_min": 12,
+    "type": "מאפייה",
+    "website": "",
+    "category": "bakery",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "U Express Chamonix Pèlerins",
+    "desc": "סניף קטן ונוח של רשת U בשמוני, מתאים לקניות יומיומיות מהירות.",
+    "drive_min": 35,
+    "type": "סופרמרקט",
+    "website": "https://www.u-magasins.com",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "U Marché Chamonix Argentière",
+    "desc": "סניף רשת U בארז'נטייר שבעמק שמוני, קניות נוחות ליד האלפים.",
+    "drive_min": 40,
+    "type": "סופרמרקט",
+    "website": "https://www.u-magasins.com",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  },
+  {
+    "name": "Intermarché Contact Bonneville",
+    "desc": "סניף Intermarché Contact בבונוויל, מגוון מוצרים טריים ואזוריים.",
+    "drive_min": 30,
+    "type": "סופרמרקט",
+    "website": "https://www.intermarche.com",
+    "category": "supermarket",
+    "lat": null,
+    "lng": null,
+    "place_id": null,
+    "hours": []
+  }
+]

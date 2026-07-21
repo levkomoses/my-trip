@@ -1,0 +1,183 @@
+import { store } from './state.js';
+import { matchesFilters } from './utils.js';
+import { categoryIconSvg, categoryMeta } from './categories.js';
+import { openDetailSheet } from './render.js';
+
+const CORDON = [45.918, 6.6075];
+
+const homeIconSvg =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>';
+const flagIconSvg =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 5c3-1.5 5 1.5 8 0l1 6c-3 1.5-5-1.5-8 0"/></svg>';
+
+let map;
+let clusterGroup;
+const markerByItemId = new Map();
+let countEl;
+let highlightedId = null;
+let highlightTimer = null;
+let destinationPickArmed = false;
+let destinationMarker = null;
+
+function makeDivIcon(item, highlighted = false) {
+  const meta = categoryMeta(item.category);
+  const favClass = store.isFavorite(item.id) ? 'is-fav' : '';
+  const hiClass = highlighted ? 'is-highlighted' : '';
+  return L.divIcon({
+    className: '',
+    html: `<div class="cordon-marker ${favClass} ${hiClass}" style="background:${meta.color}">${categoryIconSvg(item.category)}<span class="marker-number-badge">${item.number}</span></div>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 30],
+    popupAnchor: [0, -28],
+  });
+}
+
+function clusterIconFn(cluster) {
+  const count = cluster.getChildCount();
+  const size = count < 10 ? 34 : count < 30 ? 40 : 48;
+  return L.divIcon({
+    html: `<div class="marker-cluster-cordon" style="width:${size}px;height:${size}px;font-size:${count < 10 ? 12 : 13}px">${count}</div>`,
+    className: '',
+    iconSize: [size, size],
+  });
+}
+
+export function initMap() {
+  map = L.map('map', { zoomControl: false, attributionControl: true }).setView(CORDON, 11);
+  L.control.zoom({ position: 'bottomleft' }).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; OpenStreetMap contributors',
+  }).addTo(map);
+
+  L.marker(CORDON, {
+    icon: L.divIcon({
+      className: '',
+      html: `<div class="cordon-marker is-base">${homeIconSvg}</div>`,
+      iconSize: [40, 40],
+      iconAnchor: [20, 20],
+    }),
+    zIndexOffset: 1000,
+  })
+    .addTo(map)
+    .bindTooltip('קורדון — הבסיס שלנו', { direction: 'top' });
+
+  clusterGroup = L.markerClusterGroup({
+    iconCreateFunction: clusterIconFn,
+    maxClusterRadius: 42,
+    spiderfyOnMaxZoom: true,
+    showCoverageOnHover: false,
+  });
+  map.addLayer(clusterGroup);
+
+  countEl = document.getElementById('map-count');
+
+  store.on('items', renderMarkers);
+  store.on('filters', renderMarkers);
+  store.on('favorites', refreshFavoriteMarkers);
+  store.on('item-hover', (id) => highlightMarker(id, true));
+  store.on('item-unhover', (id) => highlightMarker(id, false));
+  store.on('item-focus', (item) => highlightAndCenter(item));
+
+  store.on('arm-destination-pick', () => {
+    destinationPickArmed = true;
+    map.getContainer().classList.add('destination-pick-armed');
+  });
+  map.on('click', (e) => {
+    if (!destinationPickArmed) return;
+    destinationPickArmed = false;
+    map.getContainer().classList.remove('destination-pick-armed');
+    placeDestinationMarker(e.latlng.lat, e.latlng.lng);
+    store.emit('destination-picked', { lat: e.latlng.lat, lng: e.latlng.lng, label: 'נקודה שנבחרה במפה' });
+  });
+  store.on('destination-picked', ({ lat, lng }) => placeDestinationMarker(lat, lng));
+  store.on('destination-cleared', () => {
+    if (destinationMarker) {
+      map.removeLayer(destinationMarker);
+      destinationMarker = null;
+    }
+  });
+
+  // Leaflet needs a size recalculation once its container becomes visible
+  // (tab switch, or crossing the wide-screen split-view breakpoint).
+  store.on('layout-changed', () => {
+    if (document.getElementById('view-map').classList.contains('is-active')) {
+      setTimeout(() => map.invalidateSize(), 60);
+    }
+  });
+}
+
+function renderMarkers() {
+  clusterGroup.clearLayers();
+  markerByItemId.clear();
+
+  const filtered = store.items.filter((it) => matchesFilters(it, store.filters, (id) => store.isFavorite(id)));
+  const geocoded = filtered.filter((it) => it.geocoded);
+  const missing = filtered.length - geocoded.length;
+
+  geocoded.forEach((item) => {
+    const marker = L.marker([item.lat, item.lng], { icon: makeDivIcon(item) });
+    marker.on('click', () => {
+      openDetailSheet(item);
+      store.emit('marker-focus', item);
+    });
+    clusterGroup.addLayer(marker);
+    markerByItemId.set(item.id, marker);
+  });
+
+  if (countEl) {
+    countEl.textContent = missing > 0
+      ? `${geocoded.length} מקומות על המפה · ${missing} ללא מיקום מדויק (ראו ברשימה)`
+      : `${geocoded.length} מקומות על המפה`;
+  }
+}
+
+function refreshFavoriteMarkers() {
+  markerByItemId.forEach((marker, id) => {
+    const item = store.itemById(id);
+    if (item) marker.setIcon(makeDivIcon(item, id === highlightedId));
+  });
+}
+
+function placeDestinationMarker(lat, lng) {
+  if (destinationMarker) map.removeLayer(destinationMarker);
+  destinationMarker = L.marker([lat, lng], {
+    icon: L.divIcon({
+      className: '',
+      html: `<div class="cordon-marker is-destination">${flagIconSvg}</div>`,
+      iconSize: [38, 38],
+      iconAnchor: [19, 34],
+    }),
+    zIndexOffset: 900,
+  })
+    .addTo(map)
+    .bindTooltip('יעד למיון מרחק', { direction: 'top' });
+}
+
+export function highlightMarker(itemId, on) {
+  const marker = markerByItemId.get(itemId);
+  const item = store.itemById(itemId);
+  if (!marker || !item) return;
+  marker.setIcon(makeDivIcon(item, on));
+}
+
+export function highlightAndCenter(item) {
+  if (!item.geocoded) return;
+  const marker = markerByItemId.get(item.id);
+  if (!marker) return;
+  if (highlightedId && highlightedId !== item.id) highlightMarker(highlightedId, false);
+  clearTimeout(highlightTimer);
+
+  const applyHighlight = () => {
+    highlightMarker(item.id, true);
+    highlightedId = item.id;
+    highlightTimer = setTimeout(() => {
+      highlightMarker(item.id, false);
+      if (highlightedId === item.id) highlightedId = null;
+    }, 2500);
+  };
+
+  // Marker may be collapsed inside a cluster bubble at the current zoom —
+  // zoomToShowLayer expands/pans until it's actually rendered, then we highlight it.
+  clusterGroup.zoomToShowLayer(marker, applyHighlight);
+}

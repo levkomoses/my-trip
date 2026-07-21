@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מפת קניות ומאפיות באזור קורדון</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+  :root{
+    --paper:#F6F3EA;
+    --ink:#1B4332;
+    --ink-soft:#2D5A45;
+    --stone:#8D8B85;
+    --line:#D8D2C2;
+    --peak:#C1502E;
+    --lake:#2E6E8E;
+    --card:#FFFFFF;
+    --shadow: 0 4px 18px rgba(27,67,50,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;font-family:'Segoe UI', Arial, sans-serif;background:var(--paper);color:var(--ink);}
+  #app{display:flex;flex-direction:column;height:100%;}
+
+  header{
+    position:relative;
+    padding:10px 18px 9px;
+    background:var(--ink);
+    color:var(--paper);
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+  header .contours{
+    position:absolute; inset:0; opacity:0.16; pointer-events:none;
+  }
+  header h1{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-weight:900;
+    font-size:1.15rem;
+    margin:0 0 1px;
+    position:relative;
+  }
+  header p{
+    margin:0;
+    font-size:0.74rem;
+    color:#CFE3D6;
+    position:relative;
+  }
+
+  #main{flex:1 1 auto; display:flex; min-height:0;}
+  #sidebar{
+    width:190px; flex:0 0 190px;
+    background:var(--card);
+    border-left:1px solid var(--line);
+    overflow-y:auto;
+    padding:10px 12px;
+  }
+  #map{flex:1 1 auto;}
+
+  .section-title{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-weight:700;
+    font-size:0.8rem;
+    color:var(--ink);
+    margin:0 0 6px;
+    padding-bottom:4px;
+    border-bottom:2px solid var(--line);
+  }
+  .filter-group{margin-bottom:12px;}
+
+  .chip-row{display:flex; gap:5px; margin-bottom:8px;}
+  .chip{
+    flex:1; text-align:center; cursor:pointer; user-select:none;
+    padding:5px 3px; border-radius:7px; font-size:0.68rem; font-weight:600;
+    border:1.5px solid var(--line); background:var(--paper); color:var(--ink);
+    transition:all .15s;
+  }
+  .chip.active.easy{background:#DCEEE1; border-color:#4C9A6E; color:#1B4332;}
+  .chip.active.moderate{background:#F6DFCF; border-color:#C1502E; color:#7A2E12;}
+  .chip:hover{filter:brightness(0.97);}
+
+  .cat-item{
+    display:flex; align-items:center; gap:6px;
+    padding:4px 3px; border-radius:6px; cursor:pointer; user-select:none;
+    font-size:0.7rem;
+  }
+  .cat-item:hover{background:#F1EEE1;}
+  .cat-item.off{opacity:0.35;}
+  .cat-badge{
+    width:19px;height:19px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex:0 0 19px; color:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.25);
+  }
+  .cat-count{
+    margin-right:auto; font-family:'Courier New', monospace; font-size:0.62rem; color:var(--stone);
+  }
+
+  #count-line{
+    font-family:'Courier New', monospace; font-size:0.66rem;
+    color:var(--stone); margin-top:10px; padding-top:8px; border-top:1px dashed var(--line);
+  }
+
+  /* Leaflet popup styling — callout-bubble look inspired by the reference trail map */
+  .leaflet-popup-content-wrapper{
+    border-radius:14px; box-shadow:0 3px 10px rgba(90,70,20,0.3);
+    background:#FFFDF3; border:2px solid #8A6D3B;
+  }
+  .leaflet-popup-tip{ background:#FFFDF3; border:2px solid #8A6D3B; }
+  .leaflet-popup-content{ margin:12px 14px; direction:rtl; font-family:'Segoe UI', Arial, sans-serif; min-width:210px;}
+  .pop-num{
+    display:inline-block; font-family:'Courier New', monospace; font-size:0.72rem;
+    background:#8A6D3B; color:#fff; padding:1px 7px; border-radius:5px; margin-bottom:6px;
+  }
+  .pop-title{ font-weight:700; font-size:0.95rem; margin:2px 0 6px; line-height:1.3; color:#4A3B14;}
+  .pop-desc{ font-size:0.78rem; color:#555; line-height:1.4; margin-bottom:8px;}
+  .pop-cost{
+    font-size:0.78rem; font-weight:700; color:#7A2E12; background:#FCEFE3;
+    border-radius:6px; padding:4px 8px; margin-bottom:8px;
+  }
+  .pop-meta{ font-size:0.8rem; color:#555; margin-bottom:8px; display:flex; gap:10px; flex-wrap:wrap;}
+  .pop-meta span{display:flex; align-items:center; gap:3px;}
+  .pop-links{display:flex; gap:8px; margin-top:6px;}
+  .pop-btn{
+    flex:1; text-align:center; text-decoration:none; font-size:0.78rem; font-weight:600;
+    padding:6px 4px; border-radius:7px; transition:opacity .15s;
+  }
+  .pop-btn.nav{background:var(--ink); color:#fff;}
+  .pop-btn.site{background:#E7EFE9; color:var(--ink);}
+  .pop-btn.site.unofficial{background:#FCEFE3; color:#8A4B1E;}
+  .pop-btn:hover{opacity:0.85;}
+
+  .my-divicon{ background:transparent; border:none; }
+
+  @media (max-width: 760px){
+    #main{flex-direction:column;}
+    #sidebar{width:100%; flex:0 0 auto; max-height:26vh; border-left:none; border-bottom:1px solid var(--line);}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <svg class="contours" viewBox="0 0 400 90" preserveAspectRatio="none">
+      <path d="M-10,70 Q60,20 130,60 T270,50 T410,65" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+      <path d="M-10,80 Q70,35 140,72 T280,62 T410,78" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+      <path d="M-10,55 Q50,10 120,45 T260,35 T410,50" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+    </svg>
+    <h1>מפת קניות ומאפיות באזור קורדון</h1>
+    <p>56 עסקים (מתוך 141) · אייקון ייעודי לכל סוג</p>
+  </header>
+
+  <div id="main">
+    <div id="sidebar">
+      <div class="filter-group">
+        <div class="section-title">סוג אטרקציה</div>
+        <div id="cat-list"></div>
+      </div>
+
+      <div id="count-line">מציג <span id="visible-count">56</span> מתוך 56 עסקים (מיקום אומת)</div>
+      <div style="margin-top:10px;font-size:0.78rem;color:var(--stone);display:flex;align-items:center;gap:6px;">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#B8862E;color:#fff;font-size:9px;font-weight:700;">€</span>
+        אתר עם מידע עלות
+      </div>
+    </div>
+    <div id="map"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"num": 1, "name": "Boulangerie Demange", "desc": "מאפייה אנטיסאנית מקומית ממוקמת על דרך קורדון עצמה, קרובה מאוד לנקודת המוצא.", "drive": 5, "cat": "bakery", "lat": 45.9232195, "lng": 6.611906, "website": null, "hours": ["Mon-Sun: 7:00 AM–1:00 PM, 4:00–7:00 PM"]}, {"num": 2, "name": "Les Rzules de Cordon", "desc": "מאפייה בוטיק מקומית בכפר קורדון, אידיאלית לקניית לחם טרי ומאפים סאבויאריים.", "drive": 5, "cat": "bakery", "lat": 45.9229783, "lng": 6.6116781, "website": null, "hours": ["Mon: 8:30–12:00", "Tue,Thu-Sat: 8:30–12:00, 16:00–19:00", "Wed: Closed", "Sun: 8:30–12:15"]}, {"num": 3, "name": "E.Leclerc Sallanches", "desc": "היפרמרקט רשת לקלרק הצרפתית, מגוון רחב ומחירים תחרותיים.", "drive": 10, "cat": "supermarket", "lat": 45.93913, "lng": 6.64174, "website": "https://www.e.leclerc", "hours": ["Varies by day, see store"]}, {"num": 4, "name": "Le Fournil des Savoie", "desc": "מאפייה אנטיסאנית בסאלאנש המתמחה בלחמים מסורתיים ומאפי סאבוי איכותיים.", "drive": 12, "cat": "bakery", "lat": 45.9395218, "lng": 6.6298103, "website": null, "hours": []}, {"num": 5, "name": "Boulangerie des 4 Têtes", "desc": "מאפייה עצמאית בסאלאנש עם מבחר עשיר של בגטים, מאפים וקינוחים מסורתיים.", "drive": 12, "cat": "bakery", "lat": 45.9395959, "lng": 6.2298095, "website": null, "hours": ["Mon-Sun: 6:00 AM–7:30 PM"]}, {"num": 6, "name": "Intermarché Sallanches", "desc": "סניף רשת Intermarché הקרוב לקורדון, נוח לקבוצות גדולות.", "drive": 12, "cat": "supermarket", "lat": 45.9042745, "lng": 6.682653, "website": null, "hours": ["Mon-Sat: 8:30 AM–8:00 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 7, "name": "Super U Passy", "desc": "סופרמרקט בפאסי עם מגוון שירותים, מתאים לקניות יומיות לקבוצה גדולה.", "drive": 15, "cat": "supermarket", "lat": 45.91923, "lng": 6.70447, "website": "https://www.u-magasins.com", "hours": ["Mon-Sat: 8:30 AM–8:00 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 8, "name": "Boulangerie Artisanale de Combloux", "desc": "מאפייה כפרית עצמאית בקומבלו עם לחמים ומאפים ביתיים.", "drive": 15, "cat": "bakery", "lat": 45.895857, "lng": 6.642306, "website": null, "hours": ["Mon: Closed", "Tue-Sun: 7:00 AM–7:00 PM"]}, {"num": 9, "name": "Le Petit Boulanger de Montagne", "desc": "מאפייה אומנותית עצמאית בקומבלו, לחם מסורתי הרי ידיים.", "drive": 15, "cat": "bakery", "lat": 45.895857, "lng": 6.642306, "website": null, "hours": ["Mon: Closed", "Tue-Sun: 7:00 AM–7:00 PM"]}, {"num": 10, "name": "Boulangerie Beaudelin - Sallanches", "desc": "מאפייה אומנותית משפחתית בסאלאנש, עם לחמים ומאפים עשויים במקום.", "drive": 15, "cat": "bakery", "lat": 45.9384993, "lng": 6.6331195, "website": null, "hours": ["Mon-Sat: 6:00 AM–7:30 PM", "Sun: 6:00 AM–12:30 PM"]}, {"num": 11, "name": "Pains et Compagnie - Sallanches", "desc": "מאפייה עצמאית בסאלאנש, מתמחה בלחמי שאור ופסטרי מקומי.", "drive": 15, "cat": "bakery", "lat": 45.935606, "lng": 6.6326519, "website": null, "hours": ["Mon-Wed,Fri-Sat: 6:30 AM–7:30 PM", "Thu: Closed", "Sun: 6:30 AM–1:00 PM"]}, {"num": 12, "name": "Centre Commercial Le Warrans - Sallanches", "desc": "מרכז קניות גדול בסאלאנש עם עשרות חנויות, מסעדות וסינמה.", "drive": 15, "cat": "mall", "lat": 45.9513182, "lng": 6.6304435, "website": null, "hours": []}, {"num": 13, "name": "L'Île Roche", "desc": "מרכז קניות מודרני בסאלאנש עם עשרות חנויות אופנה, אלקטרוניקה וציוד בית.", "drive": 20, "cat": "mall", "lat": 45.9550822, "lng": 6.6286465, "website": null, "hours": []}, {"num": 14, "name": "Boulangerie Artisanale Megève centre", "desc": "מאפייה עצמאית בלב מז'ב, ויינואזרי ופטיסרי סאבואיארדים מסורתיים.", "drive": 20, "cat": "bakery", "lat": 45.8618426, "lng": 6.6187012, "website": null, "hours": ["Mon-Sat: 8:00 AM–7:30 PM", "Sun: 8:00 AM–7:00 PM"]}, {"num": 15, "name": "Lidl Cluses", "desc": "סניף רשת הדיסקאונט הגרמנית, מחירים נמוכים ומגוון סביר.", "drive": 20, "cat": "supermarket", "lat": 46.06913, "lng": 6.5844, "website": null, "hours": ["Mon-Sat: 8:30 AM–7:30 PM", "Sun: 8:30 AM–12:15 PM"]}, {"num": 16, "name": "Le Fournil de Megève", "desc": "מאפייה אומנותית עצמאית בלב מז'ב, מומלצת לכל הגילאים.", "drive": 20, "cat": "bakery", "lat": 45.8619757, "lng": 6.6186009, "website": null, "hours": ["Mon-Sat: 6:00 AM–7:30 PM", "Sun: 6:00 AM–1:00 PM"]}, {"num": 17, "name": "Intermarché Bonneville", "desc": "סופרמרקט בבונוויל עם מגוון מוצרים רחב ומחירים תחרותיים.", "drive": 25, "cat": "supermarket", "lat": 46.083337, "lng": 6.402969, "website": "https://www.intermarche.com", "hours": ["Mon-Sat: 8:30 AM–7:45 PM", "Sun: 8:30 AM–12:45 PM"]}, {"num": 18, "name": "Super U - Magland", "desc": "סופרמרקט נוח בכביש הראשי לשמוני עם מוצרים מקומיים.", "drive": 25, "cat": "supermarket", "lat": 46.03817, "lng": 6.61271, "website": "https://www.u-magasins.com", "hours": ["Mon-Sun: 8:30 AM–8:00 PM"]}, {"num": 19, "name": "Hypermarché Carrefour Albertville", "desc": "היפרמרקט גדול של רשת קארפור עם מבחר רחב בעיר אלברטויל.", "drive": 25, "cat": "supermarket", "lat": 45.6650382, "lng": 6.3921688, "website": "https://www.carrefour.fr", "hours": ["Mon-Sat: 8:30 AM–7:30 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 20, "name": "Boulangerie Alpin - Albertville", "desc": "מאפייה עצמאית מקומית עם מוצרי מאפה ספיציאליטה סבוארדית.", "drive": 25, "cat": "bakery", "lat": 45.665655, "lng": 6.39006, "website": null, "hours": ["Mon-Sun: 5:30 AM–8:30 PM"]}, {"num": 21, "name": "Super U Marignier", "desc": "סניף רשת U Super עם מחלקות טרי מסורתיות ומוצרים אזוריים.", "drive": 25, "cat": "supermarket", "lat": 46.08024, "lng": 6.50185, "website": null, "hours": ["Mon-Sat: 8:30 AM–8:00 PM", "Sun: Closed"]}, {"num": 22, "name": "Boulangerie de Saint-Gervais-les-Bains", "desc": "מאפייה כפרית עצמאית בסן-ז'רבה, קרובה ונגישה לכל הקבוצה.", "drive": 25, "cat": "bakery", "lat": 45.8923322, "lng": 6.7116705, "website": null, "hours": ["Mon-Sun: 7:30 AM–7:00 PM"]}, {"num": 23, "name": "Super U - Les Houches", "desc": "סופרמרקט גדול עם חניה חופשית ותחנת דלק.", "drive": 30, "cat": "supermarket", "lat": 45.8957, "lng": 6.80971, "website": "https://www.magasins-u.com", "hours": ["Mon-Sat: 8:00 AM–7:30 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 24, "name": "Intermarché - Cluses", "desc": "סניף רשת אינטרמרשה בקלוז עם מגוון רחב של מוצרי מזון.", "drive": 30, "cat": "supermarket", "lat": 46.08636, "lng": 6.523462, "website": "https://www.intermarche.com", "hours": ["Mon-Sat: 8:30 AM–7:30 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 25, "name": "Centre Commercial Courier - Cluses", "desc": "מתחם קניות עם חנויות מגוונות בקלוז, מתאים לכל הגילאים.", "drive": 30, "cat": "mall", "lat": 45.9042727, "lng": 6.1233971, "website": null, "hours": ["Mon-Sat: 9:30 AM–7:30 PM", "Sun: Closed"]}, {"num": 26, "name": "Boulangerie du Fournil du Plateau", "desc": "מאפייה משפחתית עצמאית ותיקה, מוצרים טריים ואפויים מדי יום.", "drive": 30, "cat": "bakery", "lat": 45.9391445, "lng": 6.7067, "website": null, "hours": ["Mon: 7:30–13:00, 15:30–19:30", "Tue,Thu-Sun: 7:15–13:00, 15:30–19:00", "Wed: Closed"]}, {"num": 27, "name": "La Panière", "desc": "מאפייה ופטיסרי מובילה בלב שמוני, פתוחה יומיום עם מבחר עשיר של מאפים אלפיניים.", "drive": 35, "cat": "bakery", "lat": 45.944027, "lng": 6.630146, "website": null, "hours": ["Mon-Sun: 6:00 AM–8:00 PM"]}, {"num": 28, "name": "Boulangerie Chez Richard", "desc": "מאפייה-פטיסרי אומנותית בשמוני, עוגות ולחמים עשויים ביד.", "drive": 35, "cat": "bakery", "lat": 45.9228626, "lng": 6.8690149, "website": null, "hours": ["Mon-Sun: 7:00 AM–7:30 PM"]}, {"num": 29, "name": "Hypermarché Carrefour Sallanches", "desc": "היפרמרקט גדול של רשת קארפור, מתאים לקניות בכמות גדולה לקבוצה של", "drive": 40, "cat": "supermarket", "lat": 45.95195, "lng": 6.62739, "website": "https://www.carrefour.fr/magasin/sallanches", "hours": ["Monday: 8:30 AM–8:30 PM", "Tuesday: 8:30 AM–8:30 PM", "Wednesday: 8:30 AM–8:30 PM", "Thursday: 8:30 AM–8:30 PM", "Friday: 8:30 AM–8:30 PM", "Saturday: 8:30 AM–8:30 PM", "Sunday: Closed"]}, {"num": 30, "name": "Super U Chamonix Vallot", "desc": "סופרמרקט בשמוני, שימושי לקניות בסיסיות לאחר ביקור בעמק מון-בלאן.", "drive": 40, "cat": "supermarket", "lat": 45.9245519, "lng": 6.8696471, "website": "https://www.u-magasins.com", "hours": ["Mon-Sat: 8:00 AM–8:00 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 31, "name": "L'Al'pain", "desc": "מאפייה עצמאית בארז'נטייר, מפורסמת כטובה ביותר בעמק שמוני.", "drive": 40, "cat": "bakery", "lat": 45.9807654, "lng": 6.9247334, "website": null, "hours": ["Mon: Closed", "Tue-Sun: 6:00 AM–7:00 PM"]}, {"num": 32, "name": "Netto La Roche-sur-Foron", "desc": "סופרמרקט דיסקאונט של רשת Netto במחירים נוחים מאוד.", "drive": 40, "cat": "supermarket", "lat": 46.077417, "lng": 6.304695, "website": null, "hours": ["Mon-Sat: 8:30 AM–7:30 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 33, "name": "Boulangerie du Marché - La Roche-sur-Foron", "desc": "מאפייה בוטיק עצמאית ליד השוק המסורתי של לה-רוש-סיר-פורון.", "drive": 40, "cat": "bakery", "lat": 46.0692923, "lng": 6.3073236, "website": null, "hours": ["Mon-Sun: 5:00 AM–7:30 PM"]}, {"num": 34, "name": "Boulangerie Tiffanie - Samoëns", "desc": "מאפייה בוטיק בסאמואן עם שני סניפים, מיוחדת בקרואסונים ומאפי ספטימונטן.", "drive": 40, "cat": "bakery", "lat": 46.081603, "lng": 6.725362, "website": null, "hours": ["Mon-Sun: 6:30 AM–7:30 PM"]}, {"num": 35, "name": "Carrefour Market Morzine", "desc": "סניף רשת קארפור מרקט במורזין, נגיש לקבוצות בביקור באזור פורט דו סולי.", "drive": 45, "cat": "supermarket", "lat": 46.17991, "lng": 6.70698, "website": "https://www.carrefour.fr", "hours": ["Mon-Sun: 8:00 AM–8:00 PM"]}, {"num": 36, "name": "Le Fournil Chamoniard", "desc": "מאפייה אומנותית עצמאית בלב שמוני, ידועה בלחמים ומאפים טריים.", "drive": 45, "cat": "bakery", "lat": 45.916686, "lng": 6.862599, "website": null, "hours": ["Mon-Sun: 6:30 AM–7:00 PM"]}, {"num": 37, "name": "La Bona Forna", "desc": "מאפייה אומנותית עצמאית ב-Vaulx, אפייה בתנור עצים מ-1998.", "drive": 50, "cat": "bakery", "lat": 45.9288192, "lng": 5.9982591, "website": null, "hours": []}, {"num": 38, "name": "Grand Epagny - Auchan", "desc": "מרכז קניות גדול באפאני ליד אנסי הכולל אושאן, חנויות רשת רבות ואזור שירותים מקיף.", "drive": 55, "cat": "mall", "lat": 45.9383894, "lng": 6.0744908, "website": null, "hours": ["Mon-Sat: 9:00 AM–7:30 PM", "Sun: Closed"]}, {"num": 39, "name": "Centre Commercial Courier - Annecy", "desc": "מרכז קניות מקורה במרכז אנסי עם מונופרי, FNAC, M&H וחנויות מובילות נוספות.", "drive": 55, "cat": "mall", "lat": 45.9042727, "lng": 6.1233971, "website": null, "hours": ["Mon-Sat: 9:30 AM–7:30 PM", "Sun: Closed"]}, {"num": 40, "name": "Super U Rumilly", "desc": "היפרמרקט גדול של רשת Super U עם שירות דרייב ורכב להשכרה.", "drive": 55, "cat": "supermarket", "lat": 45.85587, "lng": 5.94785, "website": "https://www.u-magasins.com", "hours": ["Mon-Sat: 8:30 AM–8:30 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 41, "name": "Centre Commercial Val d'Europe - Cran-Gevrier", "desc": "מתחם קניות עירוני בקראן-ז'בריה פרבר של אנסי.", "drive": 55, "cat": "mall", "lat": 45.8764185, "lng": 6.0899086, "website": null, "hours": ["Mon-Sat: 9:30 AM–7:30 PM", "Sun: Closed"]}, {"num": 42, "name": "Boulangerie Aristide", "desc": "מאפייה אורגנית עצמאית באנסי, לחם על בסיס שמרי בר בלבד.", "drive": 55, "cat": "bakery", "lat": 45.8989297, "lng": 6.1219454, "website": null, "hours": ["Mon: Closed", "Tue-Fri: 10:00 AM–7:00 PM", "Sat: 9:00 AM–6:00 PM", "Sun: Closed"]}, {"num": 43, "name": "Boulangerie Chevallier", "desc": "מאפייה-פטיסרי ותיקה ועצמאית במרכז אנסי, מגוון עשיר.", "drive": 55, "cat": "bakery", "lat": 45.9098299, "lng": 6.1378936, "website": null, "hours": ["Mon-Sun: 6:00 AM–8:00 PM"]}, {"num": 44, "name": "Central Parc Grand Épagny", "desc": "מרכז קניות מודרני ומגוון עם חנויות, מסעדות ואטרקציות לכל הגילאים.", "drive": 55, "cat": "mall", "lat": 45.9346214, "lng": 6.0796454, "website": "https://www.centralparcgrandepagny.com", "hours": ["Mon-Fri: 10:00 AM–7:00 PM", "Sat: 10:00 AM–8:00 PM", "Sun: Closed"]}, {"num": 45, "name": "Hypermarché Carrefour Annecy", "desc": "היפרמרקט קארפור גדול וקרוב למרכז אנסי, אידאלי לקניות לקבוצה גדולה.", "drive": 55, "cat": "supermarket", "lat": 45.92504, "lng": 6.12484, "website": null, "hours": ["Mon-Fri: 8:30 AM–9:30 PM", "Sat: 8:30 AM–9:00 PM", "Sun: 8:30 AM–12:15 PM"]}, {"num": 46, "name": "La Galerie Val Semnoz - Seynod", "desc": "מרכז קניות רב-חנויות בסינוד, עם חניה נוחה ומתאים לקבוצות גדולות.", "drive": 60, "cat": "mall", "lat": 45.8764185, "lng": 6.0899086, "website": null, "hours": ["Mon-Sat: 9:30 AM–7:30 PM", "Sun: Closed"]}, {"num": 47, "name": "Carrefour Market Annemasse", "desc": "סופרמרקט רשת נוח בעיר אנמאס הסמוכה לז'נבה.", "drive": 65, "cat": "supermarket", "lat": 46.19596, "lng": 6.24329, "website": "https://www.carrefour.fr", "hours": ["Mon-Sat: 8:30 AM–7:30/8:00 PM", "Sun: 9:00 AM–12:30 PM"]}, {"num": 48, "name": "Centre Commercial Porte Sud - Annemasse", "desc": "מרכז קניות עם חנויות מגוונות בפאתי אנמאס ליד גבול שוויץ.", "drive": 65, "cat": "mall", "lat": 46.1965216, "lng": 6.2363251, "website": null, "hours": ["Mon-Sun: 10:00 AM–7:00 PM"]}, {"num": 49, "name": "Boulangerie Pâtisserie Reibel - Évian-les-Bains", "desc": "מאפייה-שוקולטרייה אומנותית מוערכת באוויאן, עם מאפים עדינים ושוקולדים.", "drive": 75, "cat": "bakery", "lat": 46.4005485, "lng": 6.5870795, "website": null, "hours": ["Mon-Wed,Fri-Sun: 7:00 AM–7:00 PM", "Thu: Closed"]}, {"num": 50, "name": "Hyper U Thonon-les-Bains", "desc": "היפרמרקט גדול של רשת U ליד אגם למאן בת'ונון.", "drive": 80, "cat": "supermarket", "lat": 46.391155, "lng": 6.5248585, "website": "https://www.magasins-u.com", "hours": ["Mon-Sat: 8:30 AM–8:30 PM", "Sun: 9:00 AM–12:15 PM"]}, {"num": 51, "name": "Commercial Centre - Vitam Neydens", "desc": "מתחם קניות ופנאי בניידן, כולל היפרמרקט Migros, מסעדות ומתקני ספא.", "drive": 80, "cat": "mall", "lat": 46.1220915, "lng": 6.0953559, "website": null, "hours": ["Mon-Fri: 9:30 AM–8:00 PM", "Sat: 9:00 AM–8:00 PM", "Sun: 8:30 AM–8:00 PM"]}, {"num": 52, "name": "Super U Shopping - Étrembières", "desc": "סופרמרקט U Super במתחם קניות על גבול ז'נבה, עם גלריה מסחרית.", "drive": 85, "cat": "supermarket", "lat": 46.180804, "lng": 6.2326557, "website": null, "hours": ["Mon-Sat: 8:30 AM–8:30 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 53, "name": "Carrefour Market - Saint-Julien-en-Genevois", "desc": "סניף רשת קרפור מארקט קרוב לגבול שווייץ, קניות נוחות לקבוצות.", "drive": 90, "cat": "supermarket", "lat": 46.14468, "lng": 6.07997, "website": "https://www.carrefour.fr", "hours": ["Mon-Sat: 8:30 AM–7:30 PM", "Sun: 8:30 AM–12:30 PM"]}, {"num": 54, "name": "Centre Commercial Revard Sud - Clarafond-Drumettaz", "desc": "מתחם קניות גדול עם היפרמרקט, פרמצייה, סוכנות נסיעות ומסעדה.", "drive": 90, "cat": "mall", "lat": 45.6554778, "lng": 5.9117025, "website": null, "hours": ["Mon-Sat: 8:30 AM–8:00 PM", "Sun: 8:30 AM–12:00 PM"]}, {"num": 55, "name": "E.Leclerc Ferney-Voltaire", "desc": "היפרמרקט לקלרק גדול בפרני-וולטר, סמוך לגבול שוויץ.", "drive": 90, "cat": "supermarket", "lat": 46.244414, "lng": 6.0965431, "website": null, "hours": ["Mon-Sat: 8:30 AM–8:30 PM", "Sun: Closed"]}, {"num": 56, "name": "Centre Commercial Chamnord - Chambéry", "desc": "מרכז קניות גדול ומגוון עם עשרות חנויות בשמברי.", "drive": 95, "cat": "mall", "lat": 45.5922877, "lng": 5.9006585, "website": "https://www.chamnord.com", "hours": ["Mon-Sat: 9:30 AM–7:30 PM", "Sun: Closed"]}];
+
+const WALK_ICON = "M12.2,3.2 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 M14,5.6 L12.8,13.5 M12.8,8.6 L9.5,7 M12.8,8.6 L16.3,10 M12.8,13.5 L9.2,19.8 M12.8,13.5 L16.5,18.6";
+
+const ICONS = {
+  supermarket: "M3,4 L5,4 L7,15 L18,15 L20,7 L6,7 M8,19 m-1.3,0 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 M16,19 m-1.3,0 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0",
+  bakery:      "M12,21 L12,3 M12,5 L8,3 M12,5 L16,3 M12,9 L8,7 M12,9 L16,7 M12,13 L8,11 M12,13 L16,11",
+  mall:        "M6,8 L18,8 L17,21 L7,21 Z M9,8 L9,5 a3,3 0 0,1 6,0 L15,8",
+  other:       "M12.2,3.2 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 M14,5.6 L12.8,13.5 M12.8,8.6 L9.5,7 M12.8,8.6 L16.3,10 M12.8,13.5 L9.2,19.8 M12.8,13.5 L16.5,18.6"
+};
+
+const CATS = {
+  supermarket: { label: "סופרמרקט",       color:"#2E6E8E", icon: ICONS.supermarket },
+  bakery:      { label: "מאפייה",         color:"#C1502E", icon: ICONS.bakery },
+  mall:        { label: "מרכז קניות / קניון", color:"#7A4FA3", icon: ICONS.mall },
+  other:       { label: "אחר",            color:"#8D8B85", icon: ICONS.other }
+};
+
+function makeIcon(cat, num, hasCost){
+  const c = CATS[cat];
+  const costBadge = hasCost ? `
+      <div style="position:absolute;bottom:-3px;left:-5px;background:#B8862E;color:#fff;
+                  font-family:'Courier New', monospace;font-size:9px;font-weight:700;
+                  border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center;
+                  box-shadow:0 1px 3px rgba(0,0,0,0.4);border:1.5px solid #fff;">€</div>` : '';
+  const html = `
+    <div style="position:relative;width:34px;height:26px;">
+      <div style="width:34px;height:26px;border-radius:50%;
+                  background:${c.color};border:2.5px solid #fff;
+                  box-shadow:0 2px 5px rgba(0,0,0,0.4);
+                  display:flex;align-items:center;justify-content:center;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${c.icon}"/>
+        </svg>
+      </div>
+      <div style="position:absolute;top:-7px;right:-6px;background:#fff;color:${c.color};
+                  font-family:'Courier New', monospace;font-size:9.5px;font-weight:700;
+                  border-radius:8px;padding:1px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.3);border:1px solid ${c.color};">${num}</div>
+      ${costBadge}
+    </div>`;
+  return L.divIcon({ html, className:'my-divicon', iconSize:[34,26], iconAnchor:[17,13], popupAnchor:[0,-14] });
+}
+
+const map = L.map('map', { zoomControl:true }).setView([45.98, 6.65], 10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const state = { cats: new Set(Object.keys(CATS)) };
+const markers = [];
+
+DATA.forEach(d => {
+  const marker = L.marker([d.lat, d.lng], { icon: makeIcon(d.cat, d.num, false) });
+  const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}&travelmode=driving`;
+  const hasSite = !!d.website;
+  const siteUrl = hasSite ? d.website : `https://www.google.com/search?q=${encodeURIComponent(d.name)}`;
+  const siteLabel = hasSite ? '🔗 אתר רשמי' : '🔍 חיפוש';
+  const hoursRow = (d.hours && d.hours.length) ? `<div class="pop-cost">🕒 ${d.hours.join(' | ')}</div>` : '';
+  marker.bindPopup(`
+    <div class="pop-num">#${d.num}</div>
+    <div class="pop-title">${d.name}</div>
+    <div class="pop-desc">${d.desc}</div>
+    <div class="pop-meta">
+      <span>${CATS[d.cat].label}</span>
+      <span>🚗 ${d.drive} דק' נסיעה</span>
+    </div>
+    ${hoursRow}
+    <div class="pop-links">
+      <a class="pop-btn nav" target="_blank" href="${navUrl}">ניווט</a>
+      <a class="pop-btn site ${hasSite ? '' : 'unofficial'}" target="_blank" href="${siteUrl}">${siteLabel}</a>
+    </div>
+  `);
+  marker._meta = d;
+  markers.push(marker);
+  marker.addTo(map);
+});
+
+function refresh(){
+  let visible = 0;
+  markers.forEach(m => {
+    const d = m._meta;
+    const show = state.cats.has(d.cat);
+    if(show){ if(!map.hasLayer(m)) m.addTo(map); visible++; }
+    else { if(map.hasLayer(m)) map.removeLayer(m); }
+  });
+  document.getElementById('visible-count').textContent = visible;
+}
+
+const catListEl = document.getElementById('cat-list');
+Object.entries(CATS).forEach(([key, c]) => {
+  const count = DATA.filter(d => d.cat === key).length;
+  const row = document.createElement('div');
+  row.className = 'cat-item';
+  row.innerHTML = `
+    <div class="cat-badge" style="background:${c.color}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${c.icon}"/></svg>
+    </div>
+    <span>${c.label}</span>
+    <span class="cat-count">${count}</span>
+  `;
+  row.addEventListener('click', () => {
+    if(state.cats.has(key)){ state.cats.delete(key); row.classList.add('off'); }
+    else { state.cats.add(key); row.classList.remove('off'); }
+    refresh();
+  });
+  catListEl.appendChild(row);
+});
+</script>
+</body>
+</html>

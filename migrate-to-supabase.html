@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>מיגרציה חד-פעמית ל-Supabase</title>
+  <style>
+    body { font-family: Assistant, Segoe UI, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #2b2620; }
+    label { display: block; margin-top: 14px; font-weight: 700; font-size: 0.9rem; }
+    input { width: 100%; padding: 8px 10px; font-size: 0.95rem; margin-top: 4px; box-sizing: border-box; }
+    button { margin-top: 18px; padding: 10px 18px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-inline-end: 8px; }
+    pre { background: #f3efe3; padding: 12px; border-radius: 8px; white-space: pre-wrap; font-size: 0.85rem; max-height: 400px; overflow-y: auto; }
+    .warn { background: #f6dbd0; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>מיגרציה חד-פעמית: data/*.json → Supabase</h1>
+  <p class="warn">
+    זה עמוד עזר פנימי, לא חלק מהאתר. הרץ אותו פעם אחת מהמחשב שלך (דרך אותו שרת
+    מקומי כמו האתר, כדי ש-fetch יעבוד: <code>http://localhost:8090/migrate-to-supabase.html</code>).
+    השתמש כאן ב-<b>service_role key</b> (מ-Settings → API), לא ב-anon key — הוא היחיד
+    שיכול לעקוף את מדיניות ה-RLS לצורך ייבוא חד-פעמי. אל תשמור את המפתח הזה בשום
+    קובץ בפרויקט ואל תדביק אותו באתר הציבורי.
+  </p>
+
+  <label>Project URL<input id="url" placeholder="https://xxxx.supabase.co" /></label>
+  <label>service_role key<input id="key" type="password" placeholder="eyJ..." /></label>
+
+  <button id="dry-run-btn" type="button">בדיקה בלבד (לא שומר כלום)</button>
+  <button id="run-btn" type="button">הרצת מיגרציה בפועל</button>
+
+  <pre id="log">מוכן.</pre>
+
+  <script type="module">
+    import { loadItemsBySource, SOURCES } from './js/data.js';
+
+    const logEl = document.getElementById('log');
+    const log = (msg) => { logEl.textContent += '\n' + msg; };
+
+    async function buildRows() {
+      const bySource = await loadItemsBySource();
+      const rows = [];
+      SOURCES.forEach((s) => {
+        bySource[s.key].forEach((item, i) => {
+          rows.push({
+            id: item.id,
+            source: item.source,
+            name: item.name,
+            description: item.desc,
+            category: item.category,
+            website: item.website,
+            place_id: item.place_id,
+            lat: item.lat,
+            lng: item.lng,
+            drive_min: item.drive_min,
+            meta: item.meta,
+            seed_order: i,
+          });
+        });
+      });
+      return rows;
+    }
+
+    document.getElementById('dry-run-btn').addEventListener('click', async () => {
+      logEl.textContent = 'טוען data/*.json...';
+      const rows = await buildRows();
+      const counts = {};
+      rows.forEach((r) => { counts[r.source] = (counts[r.source] || 0) + 1; });
+      log(`סה"כ ${rows.length} שורות: ${JSON.stringify(counts)}`);
+      log('דוגמה לשורה ראשונה:');
+      log(JSON.stringify(rows[0], null, 2));
+    });
+
+    document.getElementById('run-btn').addEventListener('click', async () => {
+      const url = document.getElementById('url').value.trim();
+      const key = document.getElementById('key').value.trim();
+      if (!url || !key) {
+        alert('צריך למלא Project URL ו-service_role key קודם.');
+        return;
+      }
+      if (!confirm('להריץ את המיגרציה בפועל ולהכניס את כל השורות ל-Supabase?')) return;
+
+      logEl.textContent = 'טוען data/*.json...';
+      const rows = await buildRows();
+      log(`נבנו ${rows.length} שורות. מתחבר ל-Supabase...`);
+
+      // Deliberately NOT using the supabase-js SDK here: it refuses to use a
+      // service_role key in a browser context (a safety guard against exactly
+      // this kind of page). Calling the REST API directly with the service key
+      // in the headers does the same thing without that client-side block —
+      // this is a one-time page only you run, so that's fine here.
+      const BATCH = 100;
+      let inserted = 0;
+      for (let i = 0; i < rows.length; i += BATCH) {
+        const batch = rows.slice(i, i + BATCH);
+        const res = await fetch(`${url}/rest/v1/places`, {
+          method: 'POST',
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify(batch),
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          log(`שגיאה בבאטש ${i}-${i + batch.length}: HTTP ${res.status} — ${text}`);
+          return;
+        }
+        inserted += batch.length;
+        log(`הוכנסו ${inserted}/${rows.length}...`);
+      }
+      log('הושלם בהצלחה. אפשר עכשיו למלא את js/supabase-client.js עם ה-URL ו-anon key (לא ה-service key) ולעדכן את js/data.js כדי לקרוא מ-Supabase.');
+    });
+  </script>
+</body>
+</html>

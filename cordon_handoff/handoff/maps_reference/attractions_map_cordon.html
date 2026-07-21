@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מפת אטרקציות בקורדון וסביבתה</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+  :root{
+    --paper:#F6F3EA;
+    --ink:#1B4332;
+    --ink-soft:#2D5A45;
+    --stone:#8D8B85;
+    --line:#D8D2C2;
+    --peak:#C1502E;
+    --lake:#2E6E8E;
+    --card:#FFFFFF;
+    --shadow: 0 4px 18px rgba(27,67,50,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;font-family:'Segoe UI', Arial, sans-serif;background:var(--paper);color:var(--ink);}
+  #app{display:flex;flex-direction:column;height:100%;}
+
+  header{
+    position:relative;
+    padding:10px 18px 9px;
+    background:var(--ink);
+    color:var(--paper);
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+  header .contours{
+    position:absolute; inset:0; opacity:0.16; pointer-events:none;
+  }
+  header h1{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-weight:900;
+    font-size:1.15rem;
+    margin:0 0 1px;
+    position:relative;
+  }
+  header p{
+    margin:0;
+    font-size:0.74rem;
+    color:#CFE3D6;
+    position:relative;
+  }
+
+  #main{flex:1 1 auto; display:flex; min-height:0;}
+  #sidebar{
+    width:190px; flex:0 0 190px;
+    background:var(--card);
+    border-left:1px solid var(--line);
+    overflow-y:auto;
+    padding:10px 12px;
+  }
+  #map{flex:1 1 auto;}
+
+  .section-title{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-weight:700;
+    font-size:0.8rem;
+    color:var(--ink);
+    margin:0 0 6px;
+    padding-bottom:4px;
+    border-bottom:2px solid var(--line);
+  }
+  .filter-group{margin-bottom:12px;}
+
+  .chip-row{display:flex; gap:5px; margin-bottom:8px;}
+  .chip{
+    flex:1; text-align:center; cursor:pointer; user-select:none;
+    padding:5px 3px; border-radius:7px; font-size:0.68rem; font-weight:600;
+    border:1.5px solid var(--line); background:var(--paper); color:var(--ink);
+    transition:all .15s;
+  }
+  .chip.active.easy{background:#DCEEE1; border-color:#4C9A6E; color:#1B4332;}
+  .chip.active.moderate{background:#F6DFCF; border-color:#C1502E; color:#7A2E12;}
+  .chip:hover{filter:brightness(0.97);}
+
+  .cat-item{
+    display:flex; align-items:center; gap:6px;
+    padding:4px 3px; border-radius:6px; cursor:pointer; user-select:none;
+    font-size:0.7rem;
+  }
+  .cat-item:hover{background:#F1EEE1;}
+  .cat-item.off{opacity:0.35;}
+  .cat-badge{
+    width:19px;height:19px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex:0 0 19px; color:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.25);
+  }
+  .cat-count{
+    margin-right:auto; font-family:'Courier New', monospace; font-size:0.62rem; color:var(--stone);
+  }
+
+  #count-line{
+    font-family:'Courier New', monospace; font-size:0.66rem;
+    color:var(--stone); margin-top:10px; padding-top:8px; border-top:1px dashed var(--line);
+  }
+
+  /* Leaflet popup styling — callout-bubble look inspired by the reference trail map */
+  .leaflet-popup-content-wrapper{
+    border-radius:14px; box-shadow:0 3px 10px rgba(90,70,20,0.3);
+    background:#FFFDF3; border:2px solid #8A6D3B;
+  }
+  .leaflet-popup-tip{ background:#FFFDF3; border:2px solid #8A6D3B; }
+  .leaflet-popup-content{ margin:12px 14px; direction:rtl; font-family:'Segoe UI', Arial, sans-serif; min-width:210px;}
+  .pop-num{
+    display:inline-block; font-family:'Courier New', monospace; font-size:0.72rem;
+    background:#8A6D3B; color:#fff; padding:1px 7px; border-radius:5px; margin-bottom:6px;
+  }
+  .pop-title{ font-weight:700; font-size:0.95rem; margin:2px 0 6px; line-height:1.3; color:#4A3B14;}
+  .pop-desc{ font-size:0.78rem; color:#555; line-height:1.4; margin-bottom:8px;}
+  .pop-cost{
+    font-size:0.78rem; font-weight:700; color:#7A2E12; background:#FCEFE3;
+    border-radius:6px; padding:4px 8px; margin-bottom:8px;
+  }
+  .pop-meta{ font-size:0.8rem; color:#555; margin-bottom:8px; display:flex; gap:10px; flex-wrap:wrap;}
+  .pop-meta span{display:flex; align-items:center; gap:3px;}
+  .pop-links{display:flex; gap:8px; margin-top:6px;}
+  .pop-btn{
+    flex:1; text-align:center; text-decoration:none; font-size:0.78rem; font-weight:600;
+    padding:6px 4px; border-radius:7px; transition:opacity .15s;
+  }
+  .pop-btn.nav{background:var(--ink); color:#fff;}
+  .pop-btn.site{background:#E7EFE9; color:var(--ink);}
+  .pop-btn.site.unofficial{background:#FCEFE3; color:#8A4B1E;}
+  .pop-btn:hover{opacity:0.85;}
+
+  .my-divicon{ background:transparent; border:none; }
+
+  @media (max-width: 760px){
+    #main{flex-direction:column;}
+    #sidebar{width:100%; flex:0 0 auto; max-height:26vh; border-left:none; border-bottom:1px solid var(--line);}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <svg class="contours" viewBox="0 0 400 90" preserveAspectRatio="none">
+      <path d="M-10,70 Q60,20 130,60 T270,50 T410,65" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+      <path d="M-10,80 Q70,35 140,72 T280,62 T410,78" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+      <path d="M-10,55 Q50,10 120,45 T260,35 T410,50" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+    </svg>
+    <h1>מפת אטרקציות בקורדון וסביבתה</h1>
+    <p>103 אתרים באזור קורדון · אייקון ייעודי לכל סוג פעילות</p>
+  </header>
+
+  <div id="main">
+    <div id="sidebar">
+      <div class="filter-group">
+        <div class="section-title">סוג אטרקציה</div>
+        <div id="cat-list"></div>
+      </div>
+
+      <div id="count-line">מציג <span id="visible-count">103</span> מתוך 103 אתרים (מיקום אומת)</div>
+      <div style="margin-top:10px;font-size:0.78rem;color:var(--stone);display:flex;align-items:center;gap:6px;">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#B8862E;color:#fff;font-size:9px;font-weight:700;">€</span>
+        אתר עם מידע עלות
+      </div>
+    </div>
+    <div id="map"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"num": 1, "name": "Plage de Passy - Lac de Passy", "desc": "אגם שחייה קרוב מאוד לקורדון, עם חוף משפחתי ומתקנים נוחים לכל הגילאים", "type": "שחייה ובילוי", "cost": "אגם", "drive": 10, "cat": "lake", "lat": 45.9238826, "lng": 6.6542944, "website": null}, {"num": 2, "name": ") Via ferrata de Sallanches", "desc": "מסלול ויה פראטה קרוב מאוד לקורדון, מתאים למבוגרים ונוער בריא", "type": "ויה פראטה", "cost": "טיפוס סלעים (", "drive": 15, "cat": "ropes", "lat": 45.9385998, "lng": 6.6956114, "website": null}, {"num": 3, "name": "Karting de Sallanches", "desc": "מסלול קארטינג בסלאנש הקרוב, כיף לכל המשפחה מגיל מינימלי", "type": "קארטינג", "cost": "תשלום לפי ריצה, בדוק פרטים מקומית", "drive": 15, "cat": "karting", "lat": 45.9220276, "lng": 6.6606293, "website": null}, {"num": 4, "name": "/ Coaster Alpine Luge 4 Saisons - du Jaillet Megève", "desc": "מגלשה על מסילה לאורך 715 מטרים בהר ז'ייה, פתוחה כל השנה לכל המשפחה", "type": "מגלשת הרים", "cost": "כרטיס בתשלום, מחיר משתנה לפי מספר ירידות", "drive": 15, "cat": "luge", "lat": 45.8649036, "lng": 6.6180289, "website": null}, {"num": 5, "name": "Palais des Sports de Megève", "desc": "מרכז ספורט עם בריכת שחייה, החלקה על קרח וקיר טיפוס, אידיאלי בכל מזג אוויר", "type": "מרכז ספורט מקורה", "cost": "כרטיס לפי פעילות, הנחה לילדים", "drive": 15, "cat": "pool", "lat": 45.860923, "lng": 6.618246, "website": null}, {"num": 6, "name": "Piscine de Sallanches", "desc": "בריכה ציבורית עם מגלשות מים ו-pentagliss בחוץ, קרובה מאוד לקורדון", "type": "שחייה", "cost": "כניסה בתשלום, הנחה לילדים בריכת", "drive": 15, "cat": "pool", "lat": 45.9306426, "lng": 6.6461341, "website": null}, {"num": 7, "name": "Acro'Aventures - Quintal", "desc": "אזור משחק ענק בעצים על רשתות, 90 דקות מאנסי, לכל המשפחה", "type": "פארק חבלים ורשתות ענק", "cost": "כרטיס בתשלום", "drive": 15, "cat": "ropes", "lat": 45.8304518, "lng": 6.0882991, "website": null}, {"num": 8, "name": "Karting du Mont-Blanc - Passy", "desc": "פיסטת קארטינג משפחתית ליד אגם פאסי עם נוף מרהיב על מון-בלאן", "type": "קארטינג", "cost": "בתשלום לפי גיל וסיבוב", "drive": 15, "cat": "karting", "lat": 45.9220276, "lng": 6.6606293, "website": "https://www.kartingdumontblanc.com"}, {"num": 9, "name": "Parc Thermal de Saint-Gervais-les-Bains", "desc": "בריכות מים תרמיים טבעיים בלב ההרים, אידיאלי לקשישים ולמשפחות", "type": "ספא ובריכות מים חמים", "cost": "כניסה לבריכות התרמיות בתשלום, פרטים באתר הספא", "drive": 20, "cat": "pool", "lat": 45.8964948, "lng": 6.7055714, "website": null}, {"num": 10, "name": "Lac Vert - Passy", "desc": "אגם צמרגד שקט עם השתקפות מסע מון-בלאן, אידיאלי לטיול משפחתי קל", "type": "אגם הרים", "cost": null, "drive": 20, "cat": "lake", "lat": 45.9499316, "lng": 6.7531206, "website": null}, {"num": 11, "name": "Piscine de Megève", "desc": "בריכה ציבורית עם pentagliss ומגלשות חיצוניות עם נוף אלפיני", "type": "שחייה", "cost": "כניסה בתשלום, הנחה לילדים בריכת", "drive": 20, "cat": "pool", "lat": 45.860923, "lng": 6.618246, "website": null}, {"num": 12, "name": "Piscine Olympique de Cluses", "desc": "בריכה אולימפית מקורה בקלוז, קרובה מאוד לקורדון - אידיאלית לכל הגילאים", "type": "שחייה", "cost": "בריכת", "drive": 20, "cat": "pool", "lat": 46.0620889, "lng": 6.5634072, "website": null}, {"num": 13, "name": "Piscine de Cluses - Arve et Salève", "desc": "בריכה פנימית וחיצונית בקלוז עם אזורי שחייה חופשית לכל הגילאים", "type": "שחייה", "cost": "בריכת", "drive": 20, "cat": "pool", "lat": 46.0620889, "lng": 6.5634072, "website": null}, {"num": 14, "name": "Aventures Lac Praz - Arly-sur-Praz", "desc": "בסיס פנאי משפחתי עם שחייה, מבנים מתנפחים ופארק חבלים מגיל 4", "type": "אקרובראנש", "cost": "כניסה בתשלום, מחיר משתנה לפי פעילות בסיס פנאי - בריכה טבעית ו", "drive": 20, "cat": "ropes", "lat": 45.8378927, "lng": 6.5788545, "website": "https://aventures-lac-praz.com"}, {"num": 15, "name": "Trottinette de Descente - Jaillet Megève", "desc": "פעילות קורקינט שטח חדשה מ-2025 מראש הטלקביל דה ז'ייה במז'ב", "type": "קורקינט הרים", "cost": "בתשלום, כולל עלייה בטלקביל", "drive": 20, "cat": "scooter", "lat": 45.8558155, "lng": 6.6159264, "website": null}, {"num": 16, "name": "Lac des Îles - Passy", "desc": "אגם ציורי עם סירות חשמליות, סאפ והשכרת ציוד מים לכל המשפחה", "type": "אגם ופעילויות מים", "cost": "השכרת ציוד בתשלום, כניסה לאגם חופשית", "drive": 20, "cat": "lake", "lat": 45.9204612, "lng": 6.6576066, "website": null}, {"num": 17, "name": "Accrobranche Parc Aventure - Megève", "desc": "פארק חבלים באוויר בין העצים ליד מז'ב, עם מסלולים לגילאים שונים", "type": "פארק חבלים ועצים", "cost": "כ-20 עד 30 אירו לאדם בהתאם למסלול", "drive": 25, "cat": "ropes", "lat": 45.8174867, "lng": 6.6525692, "website": null}, {"num": 18, "name": "Plan d'eau de Flumet", "desc": "מקום שחייה טבעי נחמד בכפר פלומה, מתאים לכל המשפחה", "type": "שחייה טבעית", "cost": "אגם / בריכת", "drive": 25, "cat": "nature", "lat": 45.8201464, "lng": 6.5119938, "website": null}, {"num": 19, "name": "Accrobranche Forest Aventure - Passy-Plaine Joux", "desc": "פארק חבלים ביער עם מסלולים לכל הגילאים ממש ליד פאסי", "type": "פארק חבלים ביער", "cost": "כ-15-25 אירו לפי מסלול וגיל", "drive": 25, "cat": "ropes", "lat": 45.922165, "lng": 6.6515505, "website": null}, {"num": 20, "name": "Gorges de l'Arly - Flumet", "desc": "קניון נהר ארלי ציורי עם שבילים נגישים יחסית לכל הגילאים", "type": "טיול טבע", "cost": "קניון /", "drive": 25, "cat": "nature", "lat": 45.754567, "lng": 6.463383, "website": null}, {"num": 21, "name": "Piscine Municipale de Passy", "desc": "בריכה עירונית עם בסין 15 מטר ופארק מוצל, מתאימה לכל הגילאים", "type": "שחייה", "cost": "כניסה בתשלום, מחיר מופחת לילדים בריכת", "drive": 25, "cat": "pool", "lat": 45.9164542, "lng": 6.6971437, "website": null}, {"num": 22, "name": "Parc de Loisirs du Pontet - Les Contamines-Montjoie", "desc": "פארק הפנאי הגדול ביותר ב-Pays du Mont-Blanc עם אגם רחצה ופעילויות רבות", "type": "אי משפחתי", "cost": "כניסה בתשלום פארק פנ", "drive": 30, "cat": "lake", "lat": 45.802246, "lng": 6.7234039, "website": null}, {"num": 23, "name": "Gorges de la Diozaz", "desc": "שביל טיול מרהיב לאורך נקיק מים ליד סן-מרטן-דה-בלוויל, עם גשרים ומפלים", "type": "גורג׳ים - טבע", "cost": null, "drive": 30, "cat": "nature", "lat": 45.9324166, "lng": 6.7700477, "website": null}, {"num": 24, "name": "Accrobranche - Forêt Aventure Les Houches", "desc": "פארק הרפתקאות בעצים בעמק שמוני, מסלולים לכל הגילאים", "type": "פארק חבלים ועצים", "cost": "כ-20 עד 30 יורו לאדם, הנחה לילדים", "drive": 30, "cat": "ropes", "lat": 45.951847, "lng": 6.9014129, "website": null}, {"num": 25, "name": "Téléphérique de Brevent - Chamonix", "desc": "רכבל אל פסגת ברוון עם נוף מול מון-בלאן, מתאים לכל הגילאים", "type": "רכבל פנורמי", "cost": "כ-35 יורו למבוגר, כ-30 יורו לילד (הלוך-חזור)", "drive": 30, "cat": "cablecar", "lat": 45.9240916, "lng": 6.8631871, "website": "https://www.compagniedumontblanc.fr"}, {"num": 26, "name": "Centre Aquatique Intercommunal Aquab'O - Bonneville", "desc": "מרכז מים מקורה ופתוח עם טובוגן ובריכות שונות, מתאים לכל הגילאים", "type": "שחייה", "cost": "כ-5-7 אירו למבוגר, פחות לילדים בריכת", "drive": 30, "cat": "pool", "lat": 46.0778663, "lng": 6.4242935, "website": null}, {"num": 27, "name": "Forêt Aventure (nouveau site) - Les Houches", "desc": "פארק עצים עם מסלולי חבלים לכל הגילאים ליד שמוני", "type": "פארק חבלים", "cost": "כ-15 עד 28 יורו לפי גיל ומסלול", "drive": 30, "cat": "ropes", "lat": 45.9011329, "lng": 6.7973127, "website": null}, {"num": 28, "name": "Rafting Ecolorado - Vallée de l'Arve", "desc": "יציאות ראפטינג משפחתיות בנהר ארב, מתאים גם למתחילים ולילדים מגיל 6", "type": "ראפטינג ומים סוערים", "cost": "כ-35-45 יורו למבוגר, הנחה לילדים", "drive": 30, "cat": "watersport", "lat": 45.9194482, "lng": 6.678458, "website": null}, {"num": 29, "name": "Lac de Saint-Guérin", "desc": "אגם טורקיז יפהפה בבוז׳ הנגיש לכולם, מתאים לשחייה ופיקניק משפחתי", "type": "אגם", "cost": null, "drive": 35, "cat": "lake", "lat": 45.6469607, "lng": 6.5808613, "website": null}, {"num": 30, "name": "Luge d'été de Morillon - Les Esserts", "desc": "שתי פיסטות לוג מאובטחות בכפר ובגובה 1100 מטר, מתאים לכל הגילאים", "type": "לוז קיץ", "cost": "כ-5-8 אירו לירידה, הנחה לילדים מגלשת הרים /", "drive": 35, "cat": "luge", "lat": 46.0651586, "lng": 6.6706364, "website": null}, {"num": 31, "name": "Mountain Twister - Les Saisies", "desc": "מגלשת מסילה של כ-800 מטר פתוחה כל השנה, מתאימה לכל הגילאים", "type": "לוז' על מסילה", "cost": "כרטיס בתשלום, מחיר משוער כ-5-8 אירו לירידה מגלשת הרים /", "drive": 35, "cat": "luge", "lat": 45.759313, "lng": 6.536079, "website": null}, {"num": 32, "name": "Centre Aqualudique Le Signal - Les Saisies", "desc": "מרכז שחייה ובילוי משפחתי עם בריכות ואזורי ספא בתחנת הסייזי", "type": "מרכז אקווה-ספורטיבי", "cost": "כניסה בתשלום, מחיר משוער כ-8-12 אירו למבוגר", "drive": 35, "cat": "waterpark", "lat": 45.7598596, "lng": 6.5330783, "website": null}, {"num": 33, "name": "Bowling des Saisies", "desc": "באולינג מקורה בתחנת הסייזי, אידיאלי לימים גשומים עם קשישים וילדים", "type": "", "cost": "באולינג", "drive": 35, "cat": "amusement", "lat": 45.7604074, "lng": 6.5326535, "website": null}, {"num": 34, "name": "Luge d'été des Prés - La Clusaz", "desc": "שתי מסילות אינוקס באורך 800 מטר כל אחת, מתאימות לכל הגילאים", "type": "לוז׳", "cost": "כ-6 אירו לירידה, הנחות לפקטות מרובות מגלשת הרים /", "drive": 35, "cat": "luge", "lat": 45.9035049, "lng": 6.4225864, "website": "https://www.laclusaz.com"}, {"num": 35, "name": "Aiguille du Midi", "desc": "רכבל אגדי לפסגה 3,842 https://www.chamonix.com כרטיס הלוך-חזור כ-70 מטר עם נוף עוצר נשימה על מון בלאן", "type": "רכבל פנורמי", "cost": "אירו מבוגר, כ-60 אירו ילד - שימו לב: ילדים מתחת לגיל מסוים אינם מורשים", "drive": 40, "cat": "cablecar", "lat": 45.8793111, "lng": 6.8874243, "website": null}, {"num": 36, "name": "Train du Montenvers - Mer de Glace", "desc": "רכבת קוגל היסטורית לקרחון הגדול בצרפת, כולל מערת קרח מרתקת", "type": "רכבת הרים וקרחון", "cost": "כרטיס רכבת הלוך-חזור כ-40 אירו מבוגר, כ-34 אירו ילד", "drive": 40, "cat": "cablecar", "lat": 45.9282478, "lng": 6.8956012, "website": "https://www.montblancnaturalresort.com"}, {"num": 37, "name": "Chamonix Parapente Mont-Blanc", "desc": "טיסות דו-מושביות מעל עמק שמוני, חוויה עוצרת נשימה למבוגרים ונוער", "type": "פאראגליידינג", "cost": "טיסה כפולה מ-150 אירו בקירוב למבוגר, ילדים לפי גיל ומשקל", "drive": 40, "cat": "paragliding", "lat": 45.925565, "lng": 6.86962, "website": null}, {"num": 38, "name": "Luge d'été de Flaine", "desc": "מגלשת קיץ על מסילה בתחנת הסקי פלן, עם נוף אלפיני עוצר נשימה לכל המשפחה", "type": "לוז׳", "cost": "מגלשת הרים -", "drive": 40, "cat": "luge", "lat": 46.0245765, "lng": 6.6443201, "website": null}, {"num": 39, "name": "Luge d'été de Sommand - Mieussy", "desc": "פיסטת לוג קיץ ליד כיסא הגבעה של Sommand, נוף הרים יפהפה", "type": "לוז קיץ", "cost": "מגלשת הרים /", "drive": 40, "cat": "luge", "lat": 46.1492718, "lng": 6.5923159, "website": null}, {"num": 40, "name": "Accrobranche Parc Aventure Aravis", "desc": "פארק חבלים בגובה העצים באזור ארביס, ארבעה מסלולים לרמות שונות", "type": "פארק חבלים", "cost": null, "drive": 40, "cat": "ropes", "lat": 45.8851267, "lng": 6.3149298, "website": null}, {"num": 41, "name": "Parc de Merlet", "desc": "פארק חיות בפסגות עם שמרי, יעלים ומרמוטים, שבילים קלים ומושלמים לכל הגילאים", "type": "פארק חיות אלפיני", "cost": "כניסה בתשלום, הנחה לילדים", "drive": 45, "cat": "animals", "lat": 45.9073683, "lng": 6.8186984, "website": "https://www.parcdemerlet.com"}, {"num": 42, "name": "Lac des Gaillands - Chamonix", "desc": "אגם קטן וציורי בחמוני עם קיר טיפוס ייחודי, שחייה חינם ואווירה נעימה לכל הגילאים", "type": "שחייה ופיקניק", "cost": "אגם", "drive": 45, "cat": "lake", "lat": 45.9140837, "lng": 6.8486038, "website": null}, {"num": 43, "name": "Speed Dragoz - Les Carroz d'Arâches", "desc": "מגלשת קיץ על מסילה עם אפשרות מציאות מדומה, מתאימה לכל הגילאים", "type": "קוסטר", "cost": "כרטיס בתשלום, מחיר נפרד לפי גיל מגלשת הר / אלפיין", "drive": 45, "cat": "luge", "lat": 46.0245765, "lng": 6.6443201, "website": null}, {"num": 44, "name": "Centre Aquatique Chamonix - Richard Bozon", "desc": "מרכז ספורט מקורה בשמוני עם בריכת שחייה, מגלשות מים וקיר טיפוס", "type": "מרכז מים", "cost": null, "drive": 45, "cat": "pool", "lat": 45.9286406, "lng": 6.873675, "website": null}, {"num": 45, "name": "QC Terme Chamonix", "desc": "ספא יוקרתי עם בריכות חיצוניות ומרגיעות בנוף הרי מון-בלאן, מושלם לקשישים ומבוגרים", "type": "ספא ובריכות", "cost": "כרטיס מבוגר כ-40-60 יורו, ילדים מעל גיל מסוים בלבד", "drive": 45, "cat": "pool", "lat": 45.9292949, "lng": 6.8748616, "website": "https://www.qcterme.com/en/chamonix"}, {"num": 46, "name": "Lac du Praz de Lys - Taninges", "desc": "אגם הרים שליו עם חוף עממי ונוף אלפיני, מושלם לפיקניק משפחתי", "type": "אגם הרים", "cost": null, "drive": 45, "cat": "lake", "lat": 46.1492718, "lng": 6.5923159, "website": null}, {"num": 47, "name": "Accroparc BellaVallis - Samoëns", "desc": "8 מסלולים ו-70 תחנות, כולל טיסות על כבל, מגיל 3 ליד מפל", "type": "אקרובראנש", "cost": "כרטיס בתשלום לפי גיל ומסלול פארק חבלים ו", "drive": 45, "cat": "ropes", "lat": 46.252521, "lng": 6.531186, "website": null}, {"num": 48, "name": "Luge d'été de Crest-Voland - Cohennoz", "desc": "מגלשת קיץ בנוף פנורמי מרהיב מול מון בלאן, קצרה ונגישה לכל הגילאים", "type": "מגלשת קיץ", "cost": "כ-5 עד 8 יורו לירידה", "drive": 45, "cat": "luge", "lat": 45.7927652, "lng": 6.5032934, "website": null}, {"num": 49, "name": "(Alpine Coaster) Luge Alpine Coaster - Domaine des Planards", "desc": "מגלשת מסילה של 1,300 https://www.chamonix.net/english/leisure/adventure-parks/p נסיעה אחת: 9", "type": "מגלשת הרים", "cost": "מטר עם ספירלות וקפיצות, מגיל 3 40 אירו, 6 נסיעות: 47.50 , מושלם לכל הקבוצה. אירו, 10 נסיעות: 76 אירו", "drive": 50, "cat": "luge", "lat": 45.9248283, "lng": 6.8797211, "website": null}, {"num": 50, "name": "Musée des Cristaux de Chamonix", "desc": "מוזיאון קריסטלים מרתק עם אוסף מינרלים נדיר, מעולה לקשישים וילדים", "type": "מוזיאון / תרבות", "cost": "כ-4 אירו למבוגר, חינם לילדים מתחת ל-12", "drive": 50, "cat": "culture", "lat": 45.9243734, "lng": 6.8673961, "website": "https://www.chamonix.com"}, {"num": 51, "name": "Lac de Roselend - Beaufortain", "desc": "אגם סכר מרהיב בלב הבופורטן עם נוף פנורמי על האלפים", "type": "אגם הרים", "cost": null, "drive": 50, "cat": "lake", "lat": 45.6856698, "lng": 6.6301067, "website": null}, {"num": 52, "name": "Lac de Roy - Praz de Lys Sommand", "desc": "אגם הרים קסום בגובה 1660 מטר עם פנורמה על מון בלאן, נגיש למשפחות", "type": "אגם הרים", "cost": null, "drive": 50, "cat": "lake", "lat": 46.1492718, "lng": 6.5923159, "website": "https://www.sommand-prazdelys.com"}, {"num": 53, "name": "Musée de l'Alpage - Sixt-Fer-à-Cheval", "desc": "מוזיאון קטן ומקסים על חיי הרועים האלפיניים, מתאים לכל הגילאים", "type": "מוזיאון ותרבות אלפינית", "cost": "כניסה בתשלום נמוך", "drive": 50, "cat": "culture", "lat": 46.0557296, "lng": 6.7766446, "website": null}, {"num": 54, "name": "Lac d'Annecy", "desc": "אגם אלפיני עם מים צלולים ומאפשר שחייה, גלישה וסירות לכל הגילאים", "type": "שחייה ופעילויות מים", "cost": null, "drive": 55, "cat": "lake", "lat": 45.8615248, "lng": 6.1673232, "website": null}, {"num": 55, "name": "Luge 4 Saisons - Mont du Chéry - Les Gets", "desc": "מגלשת ארבע עונות עם נוף על מון-בלאן וסיבובים מרגשים", "type": "לוז׳ על מסילה", "cost": "כ-7 עד 9 יורו לירידה מגלשת הרים /", "drive": 55, "cat": "luge", "lat": 46.1489874, "lng": 6.6575321, "website": null}, {"num": 56, "name": "Accrobranche Aventures Beaufort - Arêches", "desc": "פארק הרפתקאות בעצים בלב עמק הבופורטן, מסלולים לכל הגילאים", "type": "פארק חבלים", "cost": "כ-15 עד 25 יורו לפי גיל", "drive": 55, "cat": "ropes", "lat": 45.7204662, "lng": 6.5436156, "website": null}, {"num": 57, "name": "Centre Aqualudique Vitam - Neydens", "desc": "פארק מים מקורה עם בריכות, מגלשות מים וגם קארטינג ואקרובטיקה לילדים", "type": "בריכה", "cost": "כ-20 אירו מבוגר, כ-15 אירו ילד פארק מים ו", "drive": 55, "cat": "pool", "lat": 46.1238731, "lng": 6.0966886, "website": "https://www.vitam.fr"}, {"num": 58, "name": "Luge d'été - Le Grand-Bornand Chinaillon", "desc": "מגלשת קיץ על מסילה בנוף אלפיני, מתאימה לכל הגילאים כולל ילדים קטנים", "type": "מגלשת הרים קיץ", "cost": "כ-6-8 יורו לירידה, הנחה לילדים", "drive": 55, "cat": "luge", "lat": 45.9426408, "lng": 6.4336216, "website": "https://www.legrandbornand.com"}, {"num": 59, "name": "Espace Nordique de La Colombière - Le Grand-Bornand", "desc": "שטח פתוח רחב לקיץ עם שבילים קלים, מגלשות דשא ופיקניק עם נוף אלפיני", "type": "פארק נוף ופעילות קיץ", "cost": null, "drive": 55, "cat": "amusement", "lat": 45.9199134, "lng": 6.4783867, "website": null}, {"num": 60, "name": "Château de Menthon-Saint-Bernard", "desc": "טירה מימי הביניים מרהיבה מעל אגם אנסי, מתאים להליכה נוחה גם לקשישים", "type": "טיול תרבות והיסטוריה", "cost": "כניסה בתשלום, בדוק מחיר מעודכן באתר הטירה", "drive": 60, "cat": "culture", "lat": 45.8639576, "lng": 6.2035877, "website": null}, {"num": 61, "name": "Base de Loisirs de Samoëns", "desc": "הקטרים של דשא, אגמים ובריכה עם גולף מים ייחודי ופעילויות משפחתיות", "type": "אגם פנאי", "cost": "כניסה בתשלום לחלק מהפעילויות בריכה ו", "drive": 60, "cat": "lake", "lat": 46.0808681, "lng": 6.7110387, "website": null}, {"num": 62, "name": "Parc Aventure Les Gets", "desc": "פארק אקרובראנש׳ עם מסלולים לכל הגילאים ביערות לה-ז׳ה, כולל מסלול לגיל +3", "type": "פארק חבלים", "cost": null, "drive": 60, "cat": "ropes", "lat": 46.1580319, "lng": 6.6690562, "website": null}, {"num": 63, "name": "Gorges du Pont du Diable - Samoëns", "desc": "גיאות דרמטיות עם גשרי מעבר, מרהיבות ונגישות גם לקשישים", "type": "גורג׳", "cost": "כ-5 עד 7 יורו כניסה לאדם גיאות טבע /", "drive": 60, "cat": "nature", "lat": 46.304203, "lng": 6.6160082, "website": null}, {"num": 64, "name": "Cascade de Bérard - Vallorcine", "desc": "מפל מים מרהיב נגיש ברגל, מתאים לילדים וקשישים, ללא עלות", "type": "טיול טבע ומפל מים", "cost": null, "drive": 60, "cat": "nature", "lat": 46.0197999, "lng": 6.911341, "website": null}, {"num": 65, "name": "Canyoning - Gorges du Giffre - Sixt-Fer-à-Cheval", "desc": "קניונינג מודרך בגורג' הגיפר הציורי, מתאים לילדים מגיל 8 ולמבוגרים", "type": "קניונינג", "cost": "בתשלום דרך מדריכים מורשים", "drive": 60, "cat": "watersport", "lat": 46.0814958, "lng": 6.684261, "website": null}, {"num": 66, "name": "Alta Lumina - Les Gets", "desc": "מסלול קסום עם תאורה ואפקטים בלילה ביער, חוויה ייחודית לכל הגילאים", "type": "", "cost": "כרטיס בתשלום, הנחה לילדים מתחת לגיל 5 חוויית לילה / מסלול אור", "drive": 65, "cat": "amusement", "lat": 46.1525752, "lng": 6.6711117, "website": "https://www.altalumina.com"}, {"num": 67, "name": "Lac Bleu - Morillon", "desc": "אגם הרים קסום עם מבנה מתנפח במים ורחצה משפחתית נעימה", "type": "אגם רחצה", "cost": null, "drive": 65, "cat": "lake", "lat": 46.0867039, "lng": 6.6796697, "website": null}, {"num": 68, "name": "Zoo des Marécottes", "desc": "גן חיות אלפיני בשווייץ עם בריכת שחייה, מתאים לילדים וקשישים", "type": "בריכה", "cost": "כרטיס משולב גן חיות ובריכה, הנחה לילדים גן חיות אלפיני ו", "drive": 65, "cat": "pool", "lat": 46.109955, "lng": 7.009749, "website": "https://marécottes.ch"}, {"num": 69, "name": "Luge d'été du Grand-Bornand", "desc": "מגלשת קיץ על מסילה בלה-גראן-בורנאן, בלב שמורת הארביי לכל המשפחה", "type": "לוז׳", "cost": "מגלשת הרים -", "drive": 65, "cat": "luge", "lat": 45.9426408, "lng": 6.4336216, "website": null}, {"num": 70, "name": "Luge d'été de La Sambuy - Seythenex", "desc": "מגלשת קיץ על מסילה עם נופים עוצרי נשימה, מתאימה לכל הגילאים", "type": "לוז׳ על מסילה", "cost": "כ-7 עד 10 יורו לירידה מגלשת הרים /", "drive": 65, "cat": "luge", "lat": 45.7132132, "lng": 6.2754868, "website": null}, {"num": 71, "name": "Lac du Vallon - Sixt-Fer-à-Cheval", "desc": "שמורת טבע ציורית עם אגם נקי ומפלים, נגישה לכל המשפחה", "type": "אגם הרים ושמורת טבע", "cost": null, "drive": 65, "cat": "lake", "lat": 46.0535925, "lng": 6.7741943, "website": null}, {"num": 72, "name": "Luge d'été de La Clusaz", "desc": "שתי מסילות לוגה מפלדת אל-חלד 800 מטר, עם עלייה בתלפריק, מתאים לכל הגילאים", "type": "מגלשת קיץ", "cost": "כ-5.60 יורו לירידה", "drive": 70, "cat": "luge", "lat": 45.9050455, "lng": 6.4325249, "website": null}, {"num": 73, "name": "VerticAlp Emosson - Le Châtelard", "desc": "שלוש מסילות ייחודיות בשווייץ עד סכר Emosson עם נוף עוצר נשימה", "type": "אתר תיירות", "cost": "כרטיס לפי גיל, מבוגר כ-30 פרנק, ילד פחות רכבת פנורמית ו", "drive": 70, "cat": "culture", "lat": 46.0618779, "lng": 6.9583114, "website": "https://verticAlp.ch"}, {"num": 74, "name": "Base de loisirs Montisel Orange - Saint-Sixt", "desc": "אתר לייזר משפחתי עם לוז׳, טובינג ומיני-גולף בטבע", "type": "פארק שעשועים ומגלשה", "cost": "כ-4 יורו לירידה", "drive": 70, "cat": "amusement", "lat": 46.0271529, "lng": 6.3253556, "website": null}, {"num": 75, "name": "Opoualand - Avoriaz", "desc": "פארק קסמים לילדים בנושא יטי ההרים, אסור למבוגרים ללא ילד", "type": "פארק הרפתקאות לילדים", "cost": "כרטיס כניסה בתשלום, מחיר משתנה לפי גיל", "drive": 70, "cat": "ropes", "lat": 46.1931052, "lng": 6.7733778, "website": null}, {"num": 76, "name": "(tyrolienne géante) Fantasticable - Châtel", "desc": "טיסת ענק מרהיבה על כבל, אחת הארוכות בצרפת, מעל נוף אלפיני", "type": "טיסת ענק על כבל", "cost": "כרטיס בתשלום, מחיר לפי עונה", "drive": 70, "cat": "watersport", "lat": 46.211649, "lng": 6.7913183, "website": null}, {"num": 77, "name": "(luge-bob) Luge-Bob de Châtel", "desc": "מגלשת בוב לוז' עונתית לכל המשפחה בנוף הר אלפיני", "type": "מגלשת הרים", "cost": "כרטיס בתשלום", "drive": 70, "cat": "luge", "lat": 46.2329391, "lng": 6.7890281, "website": null}, {"num": 78, "name": "(luge d'été) Luge d'été de Châtel - Pré-la-Joux", "desc": "מגלשת קיץ מהנה בשטח הרי ירוק, מתאימה לכל המשפחה", "type": "מגלשת הרים", "cost": "כרטיס בתשלום", "drive": 70, "cat": "luge", "lat": 46.2329453, "lng": 6.7890536, "website": null}, {"num": 79, "name": "Espace Aquatique de La Clusaz", "desc": "מרכז מים מודרני עם בריכות שונות, אזור כושר ורווחה לכל המשפחה", "type": "בריכה", "cost": "בתשלום, מחיר מופחת לילדים מרכז מים /", "drive": 70, "cat": "pool", "lat": 45.9075896, "lng": 6.4289816, "website": null}, {"num": 80, "name": "Plage-Genève", "desc": "מתחם בריכות ואגם עם עשרות פעילויות ספורטיביות על שפת אגם ז׳נבה", "type": "אגם", "cost": "כ-10 CHF מבוגר, כ-6 CHF ילד בריכה ו", "drive": 70, "cat": "lake", "lat": 46.213869, "lng": 6.1735172, "website": "https://www.plage-geneve.ch"}, {"num": 81, "name": "Plage municipale d'Albigny - Annecy", "desc": "חוף מסודר ומפוקח על גדות אגם אנסי, מושלם לכל הגילאים עם מדשאות ורדודות", "type": "אגם", "cost": "חוף", "drive": 70, "cat": "lake", "lat": 45.9044558, "lng": 6.1485595, "website": null}, {"num": 82, "name": "Luge d'été de la Pleney - Morzine", "desc": "שתי מסלולי לוגה על הר פלני, מתאים מגיל 6 עם מבוגר, נוף מדהים לעמק", "type": "מגלשת קיץ", "cost": "כ-6.80 יורו לירידה", "drive": 75, "cat": "luge", "lat": 46.1802197, "lng": 6.700711, "website": "https://www.avoriaz-morzine.com"}, {"num": 83, "name": "Lac des Écoles - Les Gets", "desc": "אגם עם מבנה מתנפח במים, ספלאש פד לקטנים ומגלשה ענקית", "type": "אגם רחצה ופעילויות מים", "cost": "כניסה בתשלום לפי קרנו", "drive": 75, "cat": "lake", "lat": 46.1534843, "lng": 6.6725024, "website": null}, {"num": 84, "name": "Aquariaz Tropical Paradise", "desc": "פארק מים טרופי בגובה 1800 מטר באבורייז, עם נהר זורם, ג׳קוזי חיצוני ואזור ילדים מחומם - מושלם לכל הגילאים", "type": "פארק מים", "cost": "מבוגר 12 יורו, ילד (3-11) 8 יורו, קשיש (+65) 11 יורו, תינוק חינם", "drive": 75, "cat": "waterpark", "lat": 46.191111, "lng": 6.774266, "website": "https://www.avoriaz.com/en/activities-winter/aquatic-center/a"}, {"num": 85, "name": "Forêt Aventure Annecy - La Forclaz", "desc": "פארק אתגרי בגובה על גבי אגם אנסי עם מסלולים לכל הגילאים", "type": "פארק חבלים", "cost": "כ-18-28 אירו למבוגר, כ-12-18 אירו לילד", "drive": 75, "cat": "ropes", "lat": 45.852735, "lng": 6.2235032, "website": "https://www.aventure-foret.fr"}, {"num": 86, "name": "Centre Aqualudique Intercommunal - Thonon-les-Bains", "desc": "מרכז בריכות מקורה ופתוחה עם מגלשות מים, מתאים לגילאים 3 עד 80", "type": "מרכז מים", "cost": "כ-5 עד 8 יורו לכניסה, הנחה לילדים", "drive": 75, "cat": "pool", "lat": 46.3970664, "lng": 6.5308138, "website": null}, {"num": 87, "name": "Accrobranche - Parcours Aventure de Nyon - Morzine", "desc": "פארק חבלים על עצים ליד מפל ניון במורזין, מתאים מגיל 3 ולכל הרמות", "type": "פארק חבלים", "cost": "בתשלום, מחיר לפי מסלול וגיל", "drive": 75, "cat": "ropes", "lat": 46.1663756, "lng": 6.7117615, "website": null}, {"num": 88, "name": "Labyrinthe Aventure - Evionnaz", "desc": "הלאבירינת הגדול בעולם עם עשרות משחקים, טירוליינות וטרמפולינות", "type": "פארק הרפתקאות ולאביריות", "cost": null, "drive": 75, "cat": "ropes", "lat": 46.1647149, "lng": 7.0288163, "website": null}, {"num": 89, "name": "Luge d'été du Semnoz - Annecy", "desc": "מסלול 850 מטר עם מנהרות ועיקולים מעל אנסי, מיני-קארטינג וגן שעשועים נלווה", "type": "מגלשת קיץ", "cost": "כ-4 יורו לירידה", "drive": 80, "cat": "luge", "lat": 45.805593, "lng": 6.1011594, "website": null}, {"num": 90, "name": "Lac de Montriond", "desc": "אגם אלפיני שקט וירוק ליד מורזין, מושלם לשחייה ופיקניק עם ילדים וקשישים", "type": "שחייה ופנאי", "cost": "אגם", "drive": 80, "cat": "lake", "lat": 46.2092363, "lng": 6.7292912, "website": null}, {"num": 91, "name": "Gorges du Fier", "desc": "קניון מרהיב ליד אנסי עם שביל מוגן מעל הנהר, מתאים גם לקשישים ולילדים", "type": "קניון טבע", "cost": "כניסה בתשלום, הנחה לילדים", "drive": 85, "cat": "nature", "lat": 45.8961792, "lng": 6.0426696, "website": "https://www.gorgesdufier.com"}, {"num": 92, "name": "Karting Évasion Rumilly", "desc": "אחד ממסלולי הקארטינג היפים באירופה, 1150 מטר, מבוגרים וילדים", "type": "קארטינג", "cost": "כרטיס בתשלום לפי מספר סיבובים", "drive": 85, "cat": "karting", "lat": 45.8466566, "lng": 5.9685809, "website": null}, {"num": 93, "name": "Accro Aventures Talloires - Lac d'Annecy", "desc": "פארק חבלים עם נוף עוצר נשימה על אגם אנסי, מגיל 3 ומעלה", "type": "אקרובראנש", "cost": "כרטיס בתשלום לפי גיל ומסלול פארק חבלים ו", "drive": 85, "cat": "ropes", "lat": 45.852735, "lng": 6.2235032, "website": null}, {"num": 94, "name": "Lac de Montmin - Col de la Forclaz", "desc": "אגם הרים שקט ליד מעבר לה פורקלה מעל אנסי, מתאים לטיול משפחתי קל", "type": "אגם הרים", "cost": null, "drive": 85, "cat": "lake", "lat": 45.808412, "lng": 6.244836, "website": null}, {"num": 95, "name": "Base de Loisirs du Lac de Saint-Jorioz - La Crique", "desc": "בסיס נופש אקולוגי על שפת אגם אנסי עם שחייה, פדל-בורד וחוף ירוק", "type": "אגם", "cost": "כניסה בתשלום, פעילויות בתשלום נפרד בסיס נופש /", "drive": 85, "cat": "lake", "lat": 45.8436932, "lng": 6.1681001, "website": null}, {"num": 96, "name": "Lac de Thollon-les-Mémises", "desc": "אגם אלפיני שקט עם נוף עוצר נשימה על אגם ז׳נבה, מתאים לקשישים ולילדים", "type": "אגם ורחצה", "cost": null, "drive": 85, "cat": "lake", "lat": 46.390727, "lng": 6.696968, "website": null}, {"num": 97, "name": "Wam Park - Montailleur", "desc": "פארק מים ובילוי משפחתי עם קפיצות מים, טירולינות ומגרשי קפיצה לכל הגילאים", "type": "פארק מים ואטרקציות", "cost": "כניסה בתשלום, מחיר לפי גיל", "drive": 85, "cat": "waterpark", "lat": 45.6066626, "lng": 6.2818488, "website": null}, {"num": 98, "name": "Luge d'été de Bernex", "desc": "מגלשת קיץ קסומה בכפר הררי ליד אגם למן, אווירה כפרית", "type": "לוז׳ קיץ", "cost": "כ-4 יורו לירידה מגלשת הרים /", "drive": 90, "cat": "luge", "lat": 46.3562608, "lng": 6.6887338, "website": null}, {"num": 99, "name": "Centre Vitam - Neydens", "desc": "מרכז מים ענק עם 9 מגלשות מים, פנים וחוץ, לכל הגילאים", "type": "מרכז מים ובריכות", "cost": "כניסה בתשלום, הנחה לילדים", "drive": 90, "cat": "pool", "lat": 46.1220915, "lng": 6.0953559, "website": null}, {"num": 100, "name": "Piscine Plein Air - Evian-les-Bains", "desc": "בריכה חיצונית בעיירת הנופש אביאן על שפת ג'נבה, מתאימה לכולם", "type": "שחייה", "cost": "כ-5 עד 7 יורו לכניסה בריכת", "drive": 90, "cat": "pool", "lat": 46.400659, "lng": 6.582955, "website": null}, {"num": 101, "name": "Karting Indoor Électrique - Annecy", "desc": "הפיסטה הגדולה ביותר בסאבוא עם גשר ומנהרה, חשמלי לגמרי ומקורה", "type": "קארטינג חשמלי קרוי", "cost": "בתשלום לפי מספר סיבובים", "drive": 90, "cat": "karting", "lat": 46.0773355, "lng": 6.2992809, "website": null}, {"num": 102, "name": "Walibi Rhône-Alpes", "desc": "פארק שעשועים גדול עם מתקני אתגר ומים, מתאים לכל הגילאים", "type": "פארק שעשועים", "cost": "כ-39 אירו מבוגר, כ-29 אירו ילד, חינם מתחת לגיל 3", "drive": 90, "cat": "amusement", "lat": 45.6203252, "lng": 5.5691285, "website": "https://fr.walibi-alpes-rhone.com"}, {"num": 103, "name": "Plage d'Excenevex - Lac Léman", "desc": "חוף חול טבעי נדיר על אגם למאן עם מתקני משחק ומגרשים לילדים", "type": "אגם", "cost": "חוף טבעי ב", "drive": 95, "cat": "lake", "lat": 46.3487951, "lng": 6.3601427, "website": null}];
+
+const WALK_ICON = "M12.2,3.2 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 M14,5.6 L12.8,13.5 M12.8,8.6 L9.5,7 M12.8,8.6 L16.3,10 M12.8,13.5 L9.2,19.8 M12.8,13.5 L16.5,18.6";
+
+const ICONS = {
+  luge:       "M4,20 L9,10 L13,15 L20,4",
+  waterpark:  "M2,15 Q6,11 10,15 T18,15 M2,19.5 Q6,15.5 10,19.5 T18,19.5",
+  pool:       "M2,15 Q6,11 10,15 T18,15 M12,15 L12,6 M9,8 L15,8",
+  lake:       "M2,18 L8,8 L12,13 L16,7 L22,18 M2,21 Q6,18.5 10,21 T18,21",
+  ropes:      "M12,2 L12,22 M12,6 L7,10 M12,6 L17,10 M12,12 L8,16 M12,12 L16,16",
+  karting:    "M12,12 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 M12,4 L12,20 M4,12 L20,12",
+  animals:    "M12,15 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 M6.5,8.5 L8.5,4.5 M17.5,8.5 L15.5,4.5",
+  culture:    "M4,21 L20,21 M4,21 L4,11 L12,4 L20,11 L20,21 M8,21 L8,13 M12,21 L12,13 M16,21 L16,13",
+  nature:     "M2,19 L9,7 L13,13 L16,9 L22,19",
+  cablecar:   "M3,6 L21,6 M12,6 L12,9 M7,9 L17,9 L17,16 L7,16 Z",
+  spa:        "M12,3 C8,9 6,12 6,15 a6,6 0 0,0 12,0 C18,12 16,9 12,3 Z",
+  paragliding:"M4,8 Q12,2 20,8 M4,8 L10,18 M20,8 L14,18 M8,12 L12,18 M16,12 L12,18",
+  watersport: "M3,16 Q7,12 11,16 T19,16 M6,10 L18,20",
+  scooter:    "M4,20 L4,17 L14,17 L18,7 M4,20 m-1.7,0 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 M18,20 m-1.7,0 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 M18,20 L14,17 M9,10 L15,10",
+  amusement:  "M12,3 L14.2,9.5 L21,9.9 L15.5,14 L17.5,20.8 L12,17 L6.5,20.8 L8.5,14 L3,9.9 L9.8,9.5 Z",
+  other:      WALK_ICON
+};
+
+const CATS = {
+  luge:        { label: "מגלשת הרים / לוז'",       color:"#C1502E", icon: ICONS.luge },
+  waterpark:   { label: "פארק מים",               color:"#1E88A8", icon: ICONS.waterpark },
+  pool:        { label: "בריכה",                  color:"#4AA3C9", icon: ICONS.pool },
+  lake:        { label: "אגם / חוף",               color:"#2E6E8E", icon: ICONS.lake },
+  ropes:       { label: "פארק חבלים / הרפתקאות",    color:"#5E8C3E", icon: ICONS.ropes },
+  karting:     { label: "קארטינג",                 color:"#8A5A2E", icon: ICONS.karting },
+  animals:     { label: "גן חיות / חוות",           color:"#7A4FA3", icon: ICONS.animals },
+  culture:     { label: "מוזיאון / היסטוריה",       color:"#8A6D3B", icon: ICONS.culture },
+  nature:      { label: "טבע / קניון / מפל",        color:"#3F6B4E", icon: ICONS.nature },
+  cablecar:    { label: "רכבל / רכבת הרים",         color:"#6B6B6B", icon: ICONS.cablecar },
+  spa:         { label: "ספא",                     color:"#C97B9E", icon: ICONS.spa },
+  paragliding: { label: "פאראגליידינג",             color:"#4472A8", icon: ICONS.paragliding },
+  watersport:  { label: "ראפטינג / קניונינג",       color:"#2E8C8C", icon: ICONS.watersport },
+  scooter:     { label: "קורקינט הרים",             color:"#B8862E", icon: ICONS.scooter },
+  amusement:   { label: "פארק שעשועים",             color:"#B8862E", icon: ICONS.amusement },
+  other:       { label: "אחר",                     color:"#8D8B85", icon: ICONS.other }
+};
+
+function makeIcon(cat, num, hasCost){
+  const c = CATS[cat];
+  const costBadge = hasCost ? `
+      <div style="position:absolute;bottom:-3px;left:-5px;background:#B8862E;color:#fff;
+                  font-family:'Courier New', monospace;font-size:9px;font-weight:700;
+                  border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center;
+                  box-shadow:0 1px 3px rgba(0,0,0,0.4);border:1.5px solid #fff;">€</div>` : '';
+  const html = `
+    <div style="position:relative;width:34px;height:26px;">
+      <div style="width:34px;height:26px;border-radius:50%;
+                  background:${c.color};border:2.5px solid #fff;
+                  box-shadow:0 2px 5px rgba(0,0,0,0.4);
+                  display:flex;align-items:center;justify-content:center;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${c.icon}"/>
+        </svg>
+      </div>
+      <div style="position:absolute;top:-7px;right:-6px;background:#fff;color:${c.color};
+                  font-family:'Courier New', monospace;font-size:9.5px;font-weight:700;
+                  border-radius:8px;padding:1px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.3);border:1px solid ${c.color};">${num}</div>
+      ${costBadge}
+    </div>`;
+  return L.divIcon({ html, className:'my-divicon', iconSize:[34,26], iconAnchor:[17,13], popupAnchor:[0,-14] });
+}
+
+const map = L.map('map', { zoomControl:true }).setView([45.98, 6.65], 10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const state = { cats: new Set(Object.keys(CATS)) };
+const markers = [];
+
+DATA.forEach(d => {
+  const marker = L.marker([d.lat, d.lng], { icon: makeIcon(d.cat, d.num, !!d.cost) });
+  const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}&travelmode=driving`;
+  const hasSite = !!d.website;
+  const siteUrl = hasSite ? d.website : `https://www.google.com/search?q=${encodeURIComponent(d.name)}`;
+  const siteLabel = hasSite ? '🔗 אתר רשמי' : '🔍 חיפוש';
+  const costRow = d.cost ? `<div class="pop-cost">€ ${d.cost}</div>` : '';
+  marker.bindPopup(`
+    <div class="pop-num">#${d.num}</div>
+    <div class="pop-title">${d.name}</div>
+    <div class="pop-desc">${d.desc}</div>
+    <div class="pop-meta">
+      <span>${CATS[d.cat].label}</span>
+      <span>🚗 ${d.drive} דק'</span>
+    </div>
+    ${costRow}
+    <div class="pop-links">
+      <a class="pop-btn nav" target="_blank" href="${navUrl}">ניווט</a>
+      <a class="pop-btn site ${hasSite ? '' : 'unofficial'}" target="_blank" href="${siteUrl}">${siteLabel}</a>
+    </div>
+  `);
+  marker._meta = d;
+  markers.push(marker);
+  marker.addTo(map);
+});
+
+function refresh(){
+  let visible = 0;
+  markers.forEach(m => {
+    const d = m._meta;
+    const show = state.cats.has(d.cat);
+    if(show){ if(!map.hasLayer(m)) m.addTo(map); visible++; }
+    else { if(map.hasLayer(m)) map.removeLayer(m); }
+  });
+  document.getElementById('visible-count').textContent = visible;
+}
+
+const catListEl = document.getElementById('cat-list');
+Object.entries(CATS).forEach(([key, c]) => {
+  const count = DATA.filter(d => d.cat === key).length;
+  const row = document.createElement('div');
+  row.className = 'cat-item';
+  row.innerHTML = `
+    <div class="cat-badge" style="background:${c.color}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${c.icon}"/></svg>
+    </div>
+    <span>${c.label}</span>
+    <span class="cat-count">${count}</span>
+  `;
+  row.addEventListener('click', () => {
+    if(state.cats.has(key)){ state.cats.delete(key); row.classList.add('off'); }
+    else { state.cats.add(key); row.classList.remove('off'); }
+    refresh();
+  });
+  catListEl.appendChild(row);
+});
+</script>
+</body>
+</html>

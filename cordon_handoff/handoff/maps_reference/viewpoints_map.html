@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מפת תצפית ונקודות עניין בקורדון</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+  :root{
+    --paper:#F6F3EA;
+    --ink:#1B4332;
+    --ink-soft:#2D5A45;
+    --stone:#8D8B85;
+    --line:#D8D2C2;
+    --peak:#C1502E;
+    --lake:#2E6E8E;
+    --card:#FFFFFF;
+    --shadow: 0 4px 18px rgba(27,67,50,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;font-family:'Segoe UI', Arial, sans-serif;background:var(--paper);color:var(--ink);}
+  #app{display:flex;flex-direction:column;height:100%;}
+
+  header{
+    position:relative;
+    padding:10px 18px 9px;
+    background:var(--ink);
+    color:var(--paper);
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+  header .contours{
+    position:absolute; inset:0; opacity:0.16; pointer-events:none;
+  }
+  header h1{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-weight:900;
+    font-size:1.15rem;
+    margin:0 0 1px;
+    position:relative;
+  }
+  header p{
+    margin:0;
+    font-size:0.74rem;
+    color:#CFE3D6;
+    position:relative;
+  }
+
+  #main{flex:1 1 auto; display:flex; min-height:0;}
+  #sidebar{
+    width:190px; flex:0 0 190px;
+    background:var(--card);
+    border-left:1px solid var(--line);
+    overflow-y:auto;
+    padding:10px 12px;
+  }
+  #map{flex:1 1 auto;}
+
+  .section-title{
+    font-family:Georgia, 'Times New Roman', serif;
+    font-weight:700;
+    font-size:0.8rem;
+    color:var(--ink);
+    margin:0 0 6px;
+    padding-bottom:4px;
+    border-bottom:2px solid var(--line);
+  }
+  .filter-group{margin-bottom:12px;}
+
+  .chip-row{display:flex; gap:5px; margin-bottom:8px;}
+  .chip{
+    flex:1; text-align:center; cursor:pointer; user-select:none;
+    padding:5px 3px; border-radius:7px; font-size:0.68rem; font-weight:600;
+    border:1.5px solid var(--line); background:var(--paper); color:var(--ink);
+    transition:all .15s;
+  }
+  .chip.active.easy{background:#DCEEE1; border-color:#4C9A6E; color:#1B4332;}
+  .chip.active.moderate{background:#F6DFCF; border-color:#C1502E; color:#7A2E12;}
+  .chip:hover{filter:brightness(0.97);}
+
+  .cat-item{
+    display:flex; align-items:center; gap:6px;
+    padding:4px 3px; border-radius:6px; cursor:pointer; user-select:none;
+    font-size:0.7rem;
+  }
+  .cat-item:hover{background:#F1EEE1;}
+  .cat-item.off{opacity:0.35;}
+  .cat-badge{
+    width:19px;height:19px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex:0 0 19px; color:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.25);
+  }
+  .cat-count{
+    margin-right:auto; font-family:'Courier New', monospace; font-size:0.62rem; color:var(--stone);
+  }
+
+  #count-line{
+    font-family:'Courier New', monospace; font-size:0.66rem;
+    color:var(--stone); margin-top:10px; padding-top:8px; border-top:1px dashed var(--line);
+  }
+
+  /* Leaflet popup styling — callout-bubble look inspired by the reference trail map */
+  .leaflet-popup-content-wrapper{
+    border-radius:14px; box-shadow:0 3px 10px rgba(90,70,20,0.3);
+    background:#FFFDF3; border:2px solid #8A6D3B;
+  }
+  .leaflet-popup-tip{ background:#FFFDF3; border:2px solid #8A6D3B; }
+  .leaflet-popup-content{ margin:12px 14px; direction:rtl; font-family:'Segoe UI', Arial, sans-serif; min-width:210px;}
+  .pop-num{
+    display:inline-block; font-family:'Courier New', monospace; font-size:0.72rem;
+    background:#8A6D3B; color:#fff; padding:1px 7px; border-radius:5px; margin-bottom:6px;
+  }
+  .pop-title{ font-weight:700; font-size:0.95rem; margin:2px 0 6px; line-height:1.3; color:#4A3B14;}
+  .pop-desc{ font-size:0.78rem; color:#555; line-height:1.4; margin-bottom:8px;}
+  .pop-cost{
+    font-size:0.78rem; font-weight:700; color:#7A2E12; background:#FCEFE3;
+    border-radius:6px; padding:4px 8px; margin-bottom:8px;
+  }
+  .pop-meta{ font-size:0.8rem; color:#555; margin-bottom:8px; display:flex; gap:10px; flex-wrap:wrap;}
+  .pop-meta span{display:flex; align-items:center; gap:3px;}
+  .pop-links{display:flex; gap:8px; margin-top:6px;}
+  .pop-btn{
+    flex:1; text-align:center; text-decoration:none; font-size:0.78rem; font-weight:600;
+    padding:6px 4px; border-radius:7px; transition:opacity .15s;
+  }
+  .pop-btn.nav{background:var(--ink); color:#fff;}
+  .pop-btn.site{background:#E7EFE9; color:var(--ink);}
+  .pop-btn.site.unofficial{background:#FCEFE3; color:#8A4B1E;}
+  .pop-btn:hover{opacity:0.85;}
+
+  .my-divicon{ background:transparent; border:none; }
+
+  @media (max-width: 760px){
+    #main{flex-direction:column;}
+    #sidebar{width:100%; flex:0 0 auto; max-height:26vh; border-left:none; border-bottom:1px solid var(--line);}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <svg class="contours" viewBox="0 0 400 90" preserveAspectRatio="none">
+      <path d="M-10,70 Q60,20 130,60 T270,50 T410,65" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+      <path d="M-10,80 Q70,35 140,72 T280,62 T410,78" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+      <path d="M-10,55 Q50,10 120,45 T260,35 T410,50" stroke="#F6F3EA" stroke-width="1.5" fill="none"/>
+    </svg>
+    <h1>מפת תצפית ונקודות עניין בקורדון</h1>
+    <p>41 נקודות תצפית ועניין · אייקון ייעודי לכל סוג אתר</p>
+  </header>
+
+  <div id="main">
+    <div id="sidebar">
+      <div class="filter-group">
+        <div class="section-title">סוג אטרקציה</div>
+        <div id="cat-list"></div>
+      </div>
+
+      <div id="count-line">מציג <span id="visible-count">41</span> מתוך 41 נקודות (מיקום אומת)</div>
+      <div style="margin-top:10px;font-size:0.78rem;color:var(--stone);display:flex;align-items:center;gap:6px;">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#B8862E;color:#fff;font-size:9px;font-weight:700;">€</span>
+        אתר עם מידע עלות
+      </div>
+    </div>
+    <div id="map"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"num": 1, "name": "Esplanade du Mont-Blanc – Sallanches", "desc": "טיילת עירונית עם אחת מנקודות התצפית הנגישות ביותר על רכס מון בלאן, ללא עלות.", "cost": null, "walk": 5, "drive": 10, "cat": "viewpoint", "lat": 45.92547, "lng": 6.724217, "website": null}, {"num": 2, "name": "Belvédère du Crêt du Midi – Combloux", "desc": "נקודת תצפית פנורמית על מון בלאן ועמק שמוני, נגישה לכל הגילאים ומתאימה לקבוצות גדולות.", "cost": null, "walk": 5, "drive": 10, "cat": "viewpoint", "lat": 45.8768656, "lng": 6.5949934, "website": null}, {"num": 3, "name": "Village médiéval – Megève", "desc": "כפר הרים יוקרתי ומקסים עם כיכר מרכזית, חנויות עיצוב וכנסיה ימי-ביניימית מקסימה.", "cost": null, "walk": 10, "drive": 15, "cat": "village", "lat": 45.8560657, "lng": 6.6169954, "website": "https://www.megeve.com"}, {"num": 4, "name": "Lac de Passy – Plan d'eau de Passy", "desc": "אגם הרים שקט עם תצפית ישירה על מסיף מון בלאן, נגיש לכולם כולל קשישים וילדים.", "cost": null, "walk": 5, "drive": 15, "cat": "lake", "lat": 45.9204612, "lng": 6.6576066, "website": null}, {"num": 5, "name": "Belvédère de Passy – Chedde", "desc": "תצפית רחבה על הררי מון בלאן ועמק הארב, חניה גדולה ונגישות נוחה לכולם.", "cost": null, "walk": 5, "drive": 15, "cat": "viewpoint", "lat": 45.9495037, "lng": 6.7398776, "website": null}, {"num": 6, "name": "Cascade d'Arpenaz", "desc": "מפל מים מרשים בגובה כ-270 מטר הנראה היטב מהכביש ומנקודת תצפית קצרת הליכה, חינמי לגמרי.", "cost": null, "walk": 10, "drive": 25, "cat": "waterfall", "lat": 45.97645, "lng": 6.642348, "website": null}, {"num": 7, "name": "Gorges du Diosaz", "desc": "גרוטאות ציוריות עם מפלים מרהיבים, שבילים מסומנים היטב ומתאימים למשפחות.", "cost": "כניסה בתשלום, כ-8 יורו למבוגר, כ-5 יורו לילד", "walk": 10, "drive": 25, "cat": "canyon", "lat": 45.9324166, "lng": 6.7700477, "website": null}, {"num": 8, "name": "Bettex – Mont d'Arbois (télécabine)", "desc": "רכבל מסן-ז'רבה המגיע לרמת מון-דארבואה עם נוף ישיר ומדהים אל מון בלאן.", "cost": "כרטיס הלוך-חזור: כ-22 יורו למבוגר, כ-20 יורו לילד", "walk": 10, "drive": 26, "cat": "cablecar", "lat": 45.8748, "lng": 6.6854837, "website": "https://www.compagniedumontblanc.fr"}, {"num": 9, "name": "Téléphérique du Brévent – Planpraz", "desc": "רכבל מ-Chamonix לרמת Planpraz עם נוף עוצר נשימה על מסיף מון בלאן, מתאים לכל הגילאים.", "cost": "כרטיס הלוך-חזור: כ-35 יורו למבוגר, כ-25 יורו לילד (בקירוב, המחירים משתנים עונתית)", "walk": 5, "drive": 30, "cat": "cablecar", "lat": 45.9354909, "lng": 6.853481, "website": "https://www.compagniedumontblanc.fr"}, {"num": 10, "name": "Gorges de l'Arve – Cluses", "desc": "שביל ציורי לאורך נהר הארב בגובה עמק הקלוז, מתאים לכל הגילאים עם נוף ירוק ומרענן.", "cost": null, "walk": 10, "drive": 30, "cat": "canyon", "lat": 45.9034989, "lng": 6.779602, "website": null}, {"num": 11, "name": "Cascade de la Pleureuse – Servoz", "desc": "מפל הרים יפהפה ליד כפר סרבוז, עם שביל נוח ומסומן המתאים לכל הגילאים.", "cost": null, "walk": 12, "drive": 30, "cat": "waterfall", "lat": 46.0124009, "lng": 6.758737, "website": null}, {"num": 12, "name": "Aiguille du Midi", "desc": "תחנת רכבל אגדית המגיעה ל-3,842 מטר עם נוף פנורמי מדהים על מון בלאן והאלפים כולם.", "cost": "כרטיס רכבל הלוך-חזור: כ-60 יורו למבוגר, כ-51 יורו לילד", "walk": 5, "drive": 35, "cat": "cablecar", "lat": 45.8793111, "lng": 6.8874243, "website": "https://www.montblancnaturalresort.com"}, {"num": 13, "name": "Montenvers – Mer de Glace", "desc": "הקרחון הגדול בצרפת, נגיש ברכבת שיניים מחמוני עם גרוטה קרח מרהיבה.", "cost": "כרטיס רכבת הלוך-חזור: כ-38 יורו למבוגר, פחות לילדים", "walk": 5, "drive": 40, "cat": "cablecar", "lat": 45.9282478, "lng": 6.8956012, "website": "https://www.montblancnaturalresort.com"}, {"num": 14, "name": "Conflans – Vieille Ville d'Albertville", "desc": "שכונה מימי הביניים שמורה מעל אלברטוויל עם מגדל עתיק, פסל ונוף נהדר על העמק.", "cost": null, "walk": 10, "drive": 40, "cat": "village", "lat": 45.6709319, "lng": 6.3970955, "website": null}, {"num": 15, "name": "Belvédère de la Tête Noire – Col des Montets", "desc": "נקודת תצפית מרהיבה בגובה גבוה על עמק שאמוני ומסיף מון בלאן, עצירה מומלצת בדרך.", "cost": null, "walk": 10, "drive": 40, "cat": "viewpoint", "lat": 46.0040819, "lng": 6.923479, "website": null}, {"num": 16, "name": "Ville Vieille d'Annecy", "desc": "העיר העתיקה של אנסי עם תעלות צבעוניות, אבני ריצוף וארכיטקטורה ימי-ביניימית קסומה.", "cost": null, "walk": 5, "drive": 45, "cat": "village", "lat": 45.8996018, "lng": 6.1285248, "website": "https://www.annecy-lac.com"}, {"num": 17, "name": "Château d'Annecy", "desc": "טירה ימי-ביניימית המשקיפה על העיר, שבה מוזיאון אזורי עם ריהוט אלפיני ואמנות דתית.", "cost": "כניסה למוזיאון: כ-6 יורו למבוגר, חינם לילדים מתחת לגיל 18", "walk": 8, "drive": 45, "cat": "culture", "lat": 45.8976771, "lng": 6.1260827, "website": "https://www.musees.annecy.fr"}, {"num": 18, "name": "Cirque du Fer-à-Cheval – Abbaye de Sixt-Fer-à-Cheval", "desc": "אמפיתאטרון טבעי עצום עם עשרות מפלי מים ומנזר היסטורי, נגיש ומרשים לכל הקבוצה.", "cost": null, "walk": 10, "drive": 45, "cat": "canyon", "lat": 46.0785014, "lng": 6.8424476, "website": null}, {"num": 19, "name": "Roc de Chère – Belvédère sur le Lac d'Annecy", "desc": "שמורת טבע עם תצפית על אגם אנסי, שביל קצר בין עצים ואבנים מתאים לכל גיל.", "cost": null, "walk": 12, "drive": 45, "cat": "viewpoint", "lat": 45.8443632, "lng": 6.198215, "website": null}, {"num": 20, "name": "Gorges du Fier", "desc": "שביל מרהיב בתוך קניון גיר עם גשרים מעל נהר סוחף, מתאים לכל הגילאים.", "cost": "כניסה: כ-6.5 יורו למבוגר, כ-4 יורו לילד", "walk": 10, "drive": 50, "cat": "canyon", "lat": 45.8961792, "lng": 6.0426696, "website": "https://www.gorgesdufier.com"}, {"num": 21, "name": "Sixt-Fer-à-Cheval", "desc": "אחד הכפרים היפים בצרפת עם קירקוס סלעים עצום, מפלים ונוף אלפיני פראי.", "cost": null, "walk": 10, "drive": 50, "cat": "village", "lat": 46.054719, "lng": 6.776114, "website": null}, {"num": 22, "name": "Belvédère du Lac de Montriond", "desc": "אגם הרים ירוק-כחול בסביבת יערות ומצוקים, עם שביל קצר ונגיש לכל הגילאים.", "cost": null, "walk": 8, "drive": 50, "cat": "viewpoint", "lat": 46.2056489, "lng": 6.7409646, "website": null}, {"num": 23, "name": "Cascade de Seythenex – Grotte et Belvédère", "desc": "מפל ומערה טבעית עם שביל מדורג, אטרקציה מרתקת לילדים וקשישים כאחד.", "cost": "כרטיס כניסה למבוגר כ-7 אירו, ילד כ-5 אירו (בקירוב)", "walk": 15, "drive": 50, "cat": "viewpoint", "lat": 45.7320325, "lng": 6.2987025, "website": "https://www.seythenex-cascade.fr"}, {"num": 24, "name": "Plage d'Angon – Lac d'Annecy", "desc": "חוף חצץ ציורי על אגם אנסי הטהור ביותר באירופה, עם מים תכלכלים ונוף הרי אלפים.", "cost": null, "walk": 8, "drive": 55, "cat": "lake", "lat": 45.8232906, "lng": 6.2214671, "website": null}, {"num": 25, "name": "Pont de la Caille", "desc": "גשר היסטורי מרשים מעל גאיות עמוקות עם נוף פנורמי על נוף אלפיני ירוק.", "cost": null, "walk": 5, "drive": 55, "cat": "canyon", "lat": 46.0133182, "lng": 6.1115162, "website": null}, {"num": 26, "name": "Col de la Forclaz", "desc": "נקודת תצפית פנורמית מרהיבה על אגם אנסי עם מצנחנים הממריאים מהצוק, חינמית ונגישה לכולם.", "cost": null, "walk": 2, "drive": 55, "cat": "viewpoint", "lat": 45.808412, "lng": 6.244836, "website": null}, {"num": 27, "name": "Train du Mont-Blanc – Bellevue", "desc": "רכבת שיניים עתיקה מ-Saint-Gervais לרמת Bellevue עם נוף פנורמי על פסגות האלפים, ידידותי למשפחות.", "cost": "כרטיס הלוך-חזור: כ-35 יורו למבוגר, כ-20 יורו לילד (בקירוב)", "walk": 5, "drive": 55, "cat": "cablecar", "lat": 45.9064279, "lng": 6.7012639, "website": "https://www.compagniedumontblanc.fr"}, {"num": 28, "name": "Pointe de Platé – Télécabine de Platé (Flaine)", "desc": "תצפית עוצמתית על שדה קרח ומצוקי פלאטה בגובה, מגיעים בטלקבין מאיזור פלן.", "cost": "עלות טלקבין, כ-20 יורו מבוגר, כ-15 יורו ילד", "walk": 10, "drive": 55, "cat": "cablecar", "lat": 46.0042033, "lng": 6.6961613, "website": null}, {"num": 29, "name": "Lac de Saint-Guérin – Belvédère", "desc": "אגם הרים כחול בוהק בסביבה אלפינית שקטה, עם תצפית מרהיבה ונגישה מחניה סמוכה.", "cost": null, "walk": 10, "drive": 55, "cat": "viewpoint", "lat": 45.6469607, "lng": 6.5808613, "website": null}, {"num": 30, "name": "Château de Menthon-Saint-Bernard", "desc": "טירה אגדית ימי-ביניימית מעל אגם אנסי, ששימשה השראה לסיפור היפה והחיה.", "cost": "כניסה: כ-12 יורו למבוגר, כ-6 יורו לילד", "walk": 10, "drive": 60, "cat": "culture", "lat": 45.8639576, "lng": 6.2035877, "website": "https://www.chateaudementhon.com"}, {"num": 31, "name": "Plateau des Glières", "desc": "רמת הרים היסטורית ומרשימה עם אנדרטת התנגדות צרפתית ונוף פנורמי רחב ידיים, חינמי ונגיש.", "cost": null, "walk": 5, "drive": 60, "cat": "nature", "lat": 45.959827, "lng": 6.34023, "website": null}, {"num": 32, "name": "Talloires – Bord du Lac d'Annecy", "desc": "כפר אגם ציורי ומיוחד בחוף אגם אנסי עם נוף הרים עוצר נשימה ומקום נעים לטיול משפחתי.", "cost": null, "walk": 5, "drive": 60, "cat": "lake", "lat": 45.8398599, "lng": 6.2108058, "website": null}, {"num": 33, "name": "Signal de Bisanne – Belvédère", "desc": "פסגה בגובה 1939 מטר עם פנורמה 360 מעלות על האלפים, נגישה ברכב עד כמעט לפסגה.", "cost": null, "walk": 10, "drive": 60, "cat": "viewpoint", "lat": 45.746999, "lng": 6.505781, "website": null}, {"num": 34, "name": "Tramway du Mont-Blanc (Saint-Gervais)", "desc": "רכבת הרים היסטורית המטפסת לגלידאר דה-ביונאסה עם נופים עוצרי נשימה על מון בלאן.", "cost": "כרטיס הלוך-חזור: כ-36 יורו למבוגר, כ-20 יורו לילד", "walk": 10, "drive": 65, "cat": "cablecar", "lat": 45.8979708, "lng": 6.7111245, "website": "https://www.compagniedumontblanc.fr"}, {"num": 35, "name": "Les Lindarets – Village des Chèvres", "desc": "כפר הרים קסום שבו עיזים חופשיות מסתובבות בין המבקרים, חוויה ייחודית לילדים ולמבוגרים כאחד.", "cost": null, "walk": 5, "drive": 65, "cat": "village", "lat": 46.2107157, "lng": 6.7729883, "website": null}, {"num": 36, "name": "Col de Joux Plane – Belvedère", "desc": "מעבר הרים עם תצפית עוצרת נשימה על עמק מורזין ואלפי שאבל, חניה ישירה בצמוד.", "cost": null, "walk": 5, "drive": 65, "cat": "viewpoint", "lat": 46.132851, "lng": 6.711128, "website": null}, {"num": 37, "name": "Lac de Roselend – Barrage de Roselend", "desc": "אגם כחול-ירקרק מרהיב בלב האלפים עם סכר מרשים ותצפית פנורמית, חניה צמודה לאתר.", "cost": null, "walk": 8, "drive": 70, "cat": "lake", "lat": 45.6856698, "lng": 6.6301067, "website": null}, {"num": 38, "name": "Téléphérique du Mont Salève – Salève", "desc": "תצפית פנורמית עוצרת נשימה על ז'נבה, האגם ואלפים, נגישה ברכבל קצר ונוחה לכל הגילאים.", "cost": "כרטיס רכבל הלוך-חזור, מחיר מבוגר כ-14 יורו, ילד כ-8 יורו", "walk": 5, "drive": 75, "cat": "cablecar", "lat": 46.162743, "lng": 6.1891807, "website": "https://www.telepherique-du-saleve.com"}, {"num": 39, "name": "Observatoire du Mont Revard – Belvédère", "desc": "רמה גבוהה מעל אנסי עם תצפית פנורמית יוצאת דופן על האגם ואלפי סבואה.", "cost": null, "walk": 8, "drive": 75, "cat": "viewpoint", "lat": 45.6819887, "lng": 5.9745592, "website": null}, {"num": 40, "name": "Village médiéval – Yvoire", "desc": "כפר ימי-ביניים מוקף חומות על שפת אגם ז'נב, מדורג מהיפים בצרפת, מתאים לכל הגילאים.", "cost": null, "walk": 10, "drive": 90, "cat": "village", "lat": 46.3712676, "lng": 6.3260176, "website": null}, {"num": 41, "name": "Thonon-les-Bains – Belvédère et Funiculaire", "desc": "עיירת חוף על אגם ז'נב עם תצפית נהדרת, פוניקולר קצר ונוח לכל הגילאים.", "cost": "פוניקולר בתשלום סמלי, כ-1-2 יורו לנסיעה", "walk": 5, "drive": 95, "cat": "viewpoint", "lat": 46.373824, "lng": 6.479158, "website": null}];
+
+const WALK_ICON = "M12.2,3.2 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 M14,5.6 L12.8,13.5 M12.8,8.6 L9.5,7 M12.8,8.6 L16.3,10 M12.8,13.5 L9.2,19.8 M12.8,13.5 L16.5,18.6";
+
+const ICONS = {
+  viewpoint:  "M6,10 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M18,10 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M9,9 L15,9 M7,7 L6,4 M17,7 L18,4",
+  cablecar:   "M3,6 L21,6 M12,6 L12,9 M7,9 L17,9 L17,16 L7,16 Z",
+  village:    "M4,20 L4,12 L10,7 L16,12 L16,20 Z M8,20 L8,15 L12,15 L12,20",
+  canyon:     "M3,20 L7,6 L11,20 M13,20 L17,6 L21,20",
+  lake:       "M2,18 L8,8 L12,13 L16,7 L22,18 M2,21 Q6,18.5 10,21 T18,21",
+  culture:    "M4,21 L20,21 M4,21 L4,11 L12,4 L20,11 L20,21 M8,21 L8,13 M12,21 L12,13 M16,21 L16,13",
+  waterfall:  "M9,3 L9,14 M15,3 L15,14 M6,14 Q12,20 18,14",
+  nature:     "M2,19 L9,7 L13,13 L16,9 L22,19",
+  other:      "M12.2,3.2 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 M14,5.6 L12.8,13.5 M12.8,8.6 L9.5,7 M12.8,8.6 L16.3,10 M12.8,13.5 L9.2,19.8 M12.8,13.5 L16.5,18.6"
+};
+
+const CATS = {
+  viewpoint: { label: "נקודת תצפית",       color:"#C1502E", icon: ICONS.viewpoint },
+  cablecar:  { label: "רכבל / רכבת הרים",  color:"#6B6B6B", icon: ICONS.cablecar },
+  village:   { label: "כפר / עיר עתיקה",   color:"#B8862E", icon: ICONS.village },
+  canyon:    { label: "קניון / גשר",       color:"#2E8C8C", icon: ICONS.canyon },
+  lake:      { label: "אגם / חוף",         color:"#2E6E8E", icon: ICONS.lake },
+  culture:   { label: "טירה / מוזיאון",    color:"#8A6D3B", icon: ICONS.culture },
+  waterfall: { label: "מפל מים",           color:"#1E88A8", icon: ICONS.waterfall },
+  nature:    { label: "רמה / טבע",         color:"#3F6B4E", icon: ICONS.nature },
+  other:     { label: "אחר",               color:"#8D8B85", icon: ICONS.other }
+};
+
+function makeIcon(cat, num, hasCost){
+  const c = CATS[cat];
+  const costBadge = hasCost ? `
+      <div style="position:absolute;bottom:-3px;left:-5px;background:#B8862E;color:#fff;
+                  font-family:'Courier New', monospace;font-size:9px;font-weight:700;
+                  border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center;
+                  box-shadow:0 1px 3px rgba(0,0,0,0.4);border:1.5px solid #fff;">€</div>` : '';
+  const html = `
+    <div style="position:relative;width:34px;height:26px;">
+      <div style="width:34px;height:26px;border-radius:50%;
+                  background:${c.color};border:2.5px solid #fff;
+                  box-shadow:0 2px 5px rgba(0,0,0,0.4);
+                  display:flex;align-items:center;justify-content:center;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${c.icon}"/>
+        </svg>
+      </div>
+      <div style="position:absolute;top:-7px;right:-6px;background:#fff;color:${c.color};
+                  font-family:'Courier New', monospace;font-size:9.5px;font-weight:700;
+                  border-radius:8px;padding:1px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.3);border:1px solid ${c.color};">${num}</div>
+      ${costBadge}
+    </div>`;
+  return L.divIcon({ html, className:'my-divicon', iconSize:[34,26], iconAnchor:[17,13], popupAnchor:[0,-14] });
+}
+
+const map = L.map('map', { zoomControl:true }).setView([45.98, 6.65], 10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const state = { cats: new Set(Object.keys(CATS)) };
+const markers = [];
+
+DATA.forEach(d => {
+  const marker = L.marker([d.lat, d.lng], { icon: makeIcon(d.cat, d.num, !!d.cost) });
+  const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}&travelmode=driving`;
+  const hasSite = !!d.website;
+  const siteUrl = hasSite ? d.website : `https://www.google.com/search?q=${encodeURIComponent(d.name)}`;
+  const siteLabel = hasSite ? '🔗 אתר רשמי' : '🔍 חיפוש';
+  const costRow = d.cost ? `<div class="pop-cost">€ ${d.cost}</div>` : '';
+  marker.bindPopup(`
+    <div class="pop-num">#${d.num}</div>
+    <div class="pop-title">${d.name}</div>
+    <div class="pop-desc">${d.desc}</div>
+    <div class="pop-meta">
+      <span>${CATS[d.cat].label}</span>
+      <span>🚗 ${d.drive} דק' נסיעה</span>
+      <span>🚶 ${d.walk} דק' הליכה</span>
+    </div>
+    ${costRow}
+    <div class="pop-links">
+      <a class="pop-btn nav" target="_blank" href="${navUrl}">ניווט</a>
+      <a class="pop-btn site ${hasSite ? '' : 'unofficial'}" target="_blank" href="${siteUrl}">${siteLabel}</a>
+    </div>
+  `);
+  marker._meta = d;
+  markers.push(marker);
+  marker.addTo(map);
+});
+
+function refresh(){
+  let visible = 0;
+  markers.forEach(m => {
+    const d = m._meta;
+    const show = state.cats.has(d.cat);
+    if(show){ if(!map.hasLayer(m)) m.addTo(map); visible++; }
+    else { if(map.hasLayer(m)) map.removeLayer(m); }
+  });
+  document.getElementById('visible-count').textContent = visible;
+}
+
+const catListEl = document.getElementById('cat-list');
+Object.entries(CATS).forEach(([key, c]) => {
+  const count = DATA.filter(d => d.cat === key).length;
+  const row = document.createElement('div');
+  row.className = 'cat-item';
+  row.innerHTML = `
+    <div class="cat-badge" style="background:${c.color}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${c.icon}"/></svg>
+    </div>
+    <span>${c.label}</span>
+    <span class="cat-count">${count}</span>
+  `;
+  row.addEventListener('click', () => {
+    if(state.cats.has(key)){ state.cats.delete(key); row.classList.add('off'); }
+    else { state.cats.add(key); row.classList.remove('off'); }
+    refresh();
+  });
+  catListEl.appendChild(row);
+});
+</script>
+</body>
+</html>

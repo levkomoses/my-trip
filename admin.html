@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ניהול · קורדון</title>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+  <div id="admin-app">
+    <header class="admin-header">
+      <div class="admin-header-title">
+        <h1>ניהול קורדון</h1>
+        <p>הוספה, עריכה ומחיקה של מקומות — לא חלק מהאתר הציבורי</p>
+      </div>
+      <div id="admin-user-info" class="admin-user-info" hidden>
+        <span id="admin-user-email"></span>
+        <button id="admin-change-pin-btn" class="btn btn-sm btn-outline" type="button">שינוי קוד גישה</button>
+        <button id="admin-logout-btn" class="btn btn-sm btn-outline" type="button">התנתקות</button>
+      </div>
+      <a href="index.html" class="admin-back-link">→ חזרה לאתר</a>
+    </header>
+
+    <main class="admin-main-area">
+      <section id="admin-pin-gate" class="admin-panel">
+        <h2>קוד גישה</h2>
+        <p>שכבת נוחות מהירה בלבד — ההגנה האמיתית על הנתונים היא ההתחברות שאחרי זה.</p>
+        <form id="admin-pin-form" class="admin-form">
+          <label>קוד בן 4 ספרות<input id="admin-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required /></label>
+          <button type="submit" class="btn btn-primary btn-block">כניסה</button>
+        </form>
+        <p id="admin-pin-error" class="admin-error" hidden>קוד שגוי, נסו שוב.</p>
+      </section>
+
+      <section id="admin-not-configured" class="admin-panel" hidden>
+        <h2>המערכת עדיין לא מחוברת למסד נתונים</h2>
+        <p>
+          כדי להפעיל את דף הניהול צריך לחבר פרויקט Supabase: יוצרים פרויקט חינמי,
+          מריצים את <code>supabase-schema.sql</code> בעורך ה-SQL שלו, מוסיפים משתמש
+          באימות (Authentication → Users), ואז ממלאים את ה-Project URL ומפתח ה-anon
+          הציבורי בקובץ <code>js/supabase-client.js</code>.
+        </p>
+      </section>
+
+      <section id="admin-login-panel" class="admin-panel" hidden>
+        <h2>התחברות</h2>
+        <form id="admin-login-form" class="admin-form">
+          <label>אימייל<input id="admin-email" type="email" required autocomplete="username" /></label>
+          <label>סיסמה<input id="admin-password" type="password" required autocomplete="current-password" /></label>
+          <button type="submit" class="btn btn-primary btn-block">התחברות</button>
+        </form>
+        <p id="admin-login-error" class="admin-error" hidden></p>
+      </section>
+
+      <section id="admin-main" class="admin-panel admin-panel-wide" hidden>
+        <div class="admin-toolbar">
+          <div class="admin-source-tabs" id="admin-source-tabs"></div>
+          <button id="admin-add-btn" class="btn btn-primary" type="button">+ הוספת מקום</button>
+        </div>
+        <div id="admin-table-wrap" class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>#</th><th>שם</th><th>קטגוריה</th><th>מיקום</th><th>נסיעה</th><th></th></tr>
+            </thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
+        <p id="admin-empty-state" class="empty-state" hidden>אין פריטים בקטגוריה הזו.</p>
+      </section>
+    </main>
+
+    <div id="admin-form-backdrop" class="admin-form-backdrop" hidden></div>
+    <div id="admin-form-panel" class="admin-form-panel" hidden>
+      <div class="admin-form-panel-header">
+        <h2 id="admin-form-title">הוספת מקום</h2>
+        <button id="admin-form-close-btn" type="button" class="admin-form-close" aria-label="סגירה">&times;</button>
+      </div>
+      <div class="admin-form-panel-body">
+        <button id="json-import-toggle-btn" type="button" class="link-btn">הסתרת ייבוא JSON</button>
+        <div id="json-import-box" class="admin-json-import">
+          <textarea id="json-import-input" rows="6" placeholder='{"source":"attraction","name":"...","desc":"...","category":"...","drive_min":15,"website":"...","lat":45.9,"lng":6.6,"meta":{...}}'></textarea>
+          <div id="json-import-error" class="admin-error" hidden></div>
+          <button id="json-import-apply-btn" type="button" class="btn btn-sm btn-primary btn-block">מילוי הטופס מה-JSON</button>
+        </div>
+        <div id="admin-duplicate-warning" class="admin-duplicate-warning" hidden></div>
+        <form id="admin-item-form" class="admin-form">
+          <label>מקור נתונים
+            <select id="f-source" required>
+              <option value="trail">מסלול הליכה</option>
+              <option value="attraction">אטרקציה</option>
+              <option value="viewpoint">נקודת תצפית</option>
+              <option value="shopping">קניות</option>
+            </select>
+          </label>
+          <label>שם<input id="f-name" type="text" required /></label>
+          <label>תיאור<textarea id="f-desc" rows="3"></textarea></label>
+          <label>קטגוריה<select id="f-category" required></select></label>
+          <label>זמן נסיעה מקורדון (דקות)<input id="f-drive-min" type="number" min="0" /></label>
+          <label>אתר רשמי (URL)<input id="f-website" type="url" placeholder="https://..." /></label>
+
+          <div class="admin-form-row">
+            <label>קו רוחב (lat)<input id="f-lat" type="number" step="any" /></label>
+            <label>קו אורך (lng)<input id="f-lng" type="number" step="any" /></label>
+          </div>
+          <button id="f-pick-map-btn" type="button" class="btn btn-sm btn-outline btn-block">בחירת מיקום במפה</button>
+          <div id="f-map" class="admin-form-map"></div>
+
+          <div id="f-meta-fields"></div>
+
+          <div id="admin-form-error" class="admin-error" hidden></div>
+          <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary">שמירה</button>
+            <button id="admin-delete-btn" type="button" class="btn btn-danger-outline" hidden>מחיקת מקום</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
