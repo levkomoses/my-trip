@@ -11,6 +11,7 @@ const flagIconSvg =
 
 let map;
 let clusterGroup;
+let homeMarker = null;
 const markerByItemId = new Map();
 let countEl;
 let highlightedId = null;
@@ -114,6 +115,10 @@ function hoverCardHtml(item) {
 function renderMarkers() {
   clusterGroup.clearLayers();
   markerByItemId.clear();
+  if (homeMarker) {
+    map.removeLayer(homeMarker);
+    homeMarker = null;
+  }
 
   const filtered = store.items.filter((it) => matchesFilters(it, store.filters, (id) => store.isFavoriteOrShared(id)));
   const geocoded = filtered.filter((it) => it.geocoded);
@@ -171,7 +176,16 @@ function renderMarkers() {
       });
     }
 
-    clusterGroup.addLayer(marker);
+    if (item.category === 'home') {
+      // Never let the home base disappear into a cluster bubble — it's a
+      // fixed, always-relevant reference point, so it renders straight on
+      // the map at every zoom level instead of joining the cluster group.
+      marker.setZIndexOffset(1000);
+      marker.addTo(map);
+      homeMarker = marker;
+    } else {
+      clusterGroup.addLayer(marker);
+    }
     markerByItemId.set(item.id, marker);
   });
 
@@ -234,6 +248,13 @@ export function highlightAndCenter(item) {
       if (highlightedId === item.id) highlightedId = null;
     }, 2500);
   };
+
+  if (marker === homeMarker) {
+    // Never clustered, so it's already rendered — just pan to it.
+    map.panTo(marker.getLatLng());
+    applyHighlight();
+    return;
+  }
 
   // Marker may be collapsed inside a cluster bubble at the current zoom —
   // zoomToShowLayer expands/pans until it's actually rendered, then we highlight it.
