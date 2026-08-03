@@ -1,5 +1,6 @@
 // Tiny pub/sub store shared by map.js, list.js, filters-ui.js, favorites.js, itinerary.js.
 // No framework — just plain state + listeners, kept intentionally small.
+import { saveSharedState } from './shared-picks.js';
 
 const LS_FAVORITES = 'cordon_favorites_v1';
 const LS_ITINERARY = 'cordon_itinerary_v1';
@@ -36,6 +37,48 @@ export const store = {
   favorites: new Set(loadJSON(LS_FAVORITES, [])),
 
   itinerary: loadJSON(LS_ITINERARY, { days: [] }),
+
+  // Admin-curated picks everyone sees. Loaded once after boot (shared-picks.js),
+  // and — while an admin session is active in this browser — written directly
+  // by the very same star/day-planner UI everyone else uses (see isAdmin below).
+  sharedFavorites: new Set(),
+  sharedItinerary: { days: [] },
+
+  // True only in the browser that's currently logged in via admin.html's
+  // Supabase Auth session (see admin-session.js). While true, the regular
+  // favorite star and itinerary day-planner edit the SHARED lists instead of
+  // this device's personal ones.
+  isAdmin: false,
+
+  setIsAdmin(val) {
+    this.isAdmin = val;
+    this.emit('admin-session', val);
+  },
+
+  setSharedState({ favorites, itinerary }) {
+    this.sharedFavorites = new Set(favorites);
+    this.sharedItinerary = itinerary;
+    this.emit('shared-state', { favorites: this.sharedFavorites, itinerary: this.sharedItinerary });
+  },
+
+  isSharedFavorite(id) {
+    return this.sharedFavorites.has(id);
+  },
+
+  // Union of personal + admin-recommended — used for the "favorites" filter
+  // chip and the Favorites tab, so visitors see both kinds together (each
+  // still visually distinguished: gold star vs. blue admin-pick badge).
+  isFavoriteOrShared(id) {
+    return this.favorites.has(id) || this.sharedFavorites.has(id);
+  },
+
+  async persistSharedState() {
+    try {
+      await saveSharedState({ favorites: [...this.sharedFavorites], itinerary: this.sharedItinerary });
+    } catch (err) {
+      alert('שמירה נכשלה: ' + err.message);
+    }
+  },
 
   activeTab: 'map',
   activeItineraryDay: null,
@@ -96,6 +139,13 @@ export const store = {
   },
 
   toggleFavorite(id) {
+    if (this.isAdmin) {
+      if (this.sharedFavorites.has(id)) this.sharedFavorites.delete(id);
+      else this.sharedFavorites.add(id);
+      this.emit('favorites', this.sharedFavorites);
+      this.persistSharedState();
+      return;
+    }
     if (this.favorites.has(id)) this.favorites.delete(id);
     else this.favorites.add(id);
     saveJSON(LS_FAVORITES, [...this.favorites]);
@@ -103,7 +153,7 @@ export const store = {
   },
 
   isFavorite(id) {
-    return this.favorites.has(id);
+    return this.isAdmin ? this.sharedFavorites.has(id) : this.favorites.has(id);
   },
 
   setActiveTab(tab) {
@@ -112,26 +162,39 @@ export const store = {
   },
 
   // --- itinerary ---
+  // While isAdmin is true, every method below reads/writes sharedItinerary
+  // (persisted to Supabase) instead of the personal, localStorage-backed one.
+  activeItinerary() {
+    return this.isAdmin ? this.sharedItinerary : this.itinerary;
+  },
+
   saveItinerary() {
+    if (this.isAdmin) {
+      this.emit('itinerary', this.sharedItinerary);
+      this.persistSharedState();
+      return;
+    }
     saveJSON(LS_ITINERARY, this.itinerary);
     this.emit('itinerary', this.itinerary);
   },
 
   addDay(name) {
-    const day = { id: `day-${Date.now()}`, name: name || `יום ${this.itinerary.days.length + 1}`, itemIds: [] };
-    this.itinerary.days.push(day);
+    const days = this.activeItinerary().days;
+    const day = { id: `day-${Date.now()}`, name: name || `יום ${days.length + 1}`, itemIds: [] };
+    days.push(day);
     this.saveItinerary();
     return day;
   },
 
   removeDay(dayId) {
-    this.itinerary.days = this.itinerary.days.filter((d) => d.id !== dayId);
-    if (this.activeItineraryDay === dayId) this.activeItineraryDay = this.itinerary.days[0]?.id ?? null;
+    const it = this.activeItinerary();
+    it.days = it.days.filter((d) => d.id !== dayId);
+    if (this.activeItineraryDay === dayId) this.activeItineraryDay = it.days[0]?.id ?? null;
     this.saveItinerary();
   },
 
   renameDay(dayId, name) {
-    const day = this.itinerary.days.find((d) => d.id === dayId);
+    const day = this.activeItinerary().days.find((d) => d.id === dayId);
     if (day) {
       day.name = name;
       this.saveItinerary();
@@ -139,7 +202,7 @@ export const store = {
   },
 
   addToDay(dayId, itemId) {
-    const day = this.itinerary.days.find((d) => d.id === dayId);
+    const day = this.activeItinerary().days.find((d) => d.id === dayId);
     if (day && !day.itemIds.includes(itemId)) {
       day.itemIds.push(itemId);
       this.saveItinerary();
@@ -147,7 +210,7 @@ export const store = {
   },
 
   removeFromDay(dayId, itemId) {
-    const day = this.itinerary.days.find((d) => d.id === dayId);
+    const day = this.activeItinerary().days.find((d) => d.id === dayId);
     if (day) {
       day.itemIds = day.itemIds.filter((id) => id !== itemId);
       this.saveItinerary();
@@ -155,7 +218,7 @@ export const store = {
   },
 
   reorderInDay(dayId, fromIdx, toIdx) {
-    const day = this.itinerary.days.find((d) => d.id === dayId);
+    const day = this.activeItinerary().days.find((d) => d.id === dayId);
     if (!day) return;
     const [moved] = day.itemIds.splice(fromIdx, 1);
     day.itemIds.splice(toIdx, 0, moved);

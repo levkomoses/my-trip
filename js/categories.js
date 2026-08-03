@@ -26,6 +26,7 @@ const ICONS = {
   scooter: '<circle cx="6" cy="19" r="1.8"/><circle cx="18" cy="19" r="1.8"/><path d="M6 19h9l3-10h2"/><path d="M15 9V4h3"/>',
   amusement: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/><circle cx="12" cy="4" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
   other: '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.7 2.7 0 1 1 4 2.4c-1.1.6-1.3 1.2-1.3 2.4"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/>',
+  home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
   viewpoint: '<circle cx="8" cy="15" r="3.2"/><circle cx="16" cy="15" r="3.2"/><path d="M10.8 13.5h2.4M9 12l1-6h4l1 6"/>',
   canyon: '<path d="M2 20 8 6l4 8 4-8 6 14"/>',
   supermarket: '<circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M3 4h2l2.2 11h10.6L20 8H6.4"/>',
@@ -68,6 +69,8 @@ export const CATEGORIES = {
   mall: { label: 'קניון (מרכז קניות)', color: '#A8562E' },
   // fallback
   other: { label: 'אחר', color: '#8D8B85' },
+  // personal base — visually set apart from every other category
+  home: { label: 'הבית שלנו', color: '#D64550' },
 };
 
 export function categoryMeta(key) {

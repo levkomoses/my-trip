@@ -146,13 +146,38 @@ a { color: inherit; }
   padding: 0 4px;
 }
 
+.search-wrap { position: relative; margin-top: 10px; }
 .search-row {
-  margin-top: 10px;
   display: flex; align-items: center; gap: 8px;
   background: rgba(255,255,255,0.94);
   border-radius: 12px;
   padding: 9px 12px;
 }
+.search-suggestions {
+  position: absolute; top: calc(100% + 6px); right: 0; left: 0;
+  background: var(--white); border-radius: 12px; box-shadow: var(--shadow-md);
+  z-index: 60; max-height: 320px; overflow-y: auto;
+}
+.search-suggestion-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--parchment-dark);
+}
+.search-suggestion-item:last-child { border-bottom: none; }
+.search-suggestion-item:hover, .search-suggestion-item.is-active { background: var(--parchment-dark); }
+.search-suggestion-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: grid; place-items: center; color: #fff; flex: 0 0 auto;
+}
+.search-suggestion-icon svg { width: 15px; height: 15px; }
+.search-suggestion-text { flex: 1; min-width: 0; }
+.search-suggestion-name {
+  font-size: 0.87rem; font-weight: 600; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.search-suggestion-meta { font-size: 0.74rem; color: var(--ink-soft); margin-top: 1px; }
+.search-suggestion-number { font-size: 0.72rem; color: var(--ink-soft); font-weight: 700; flex: 0 0 auto; }
 .search-icon { width: 18px; height: 18px; color: var(--stone); flex: 0 0 auto; }
 #search-input {
   flex: 1; border: none; outline: none; background: transparent;
@@ -164,6 +189,16 @@ a { color: inherit; }
   width: 22px; height: 22px; border-radius: 999px; font-size: 1rem; line-height: 1;
   display: grid; place-items: center; flex: 0 0 auto; cursor: pointer;
 }
+
+.home-nav-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.home-nav-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: #D64550; color: #fff;
+  padding: 7px 13px; border-radius: 999px;
+  font-size: 0.83rem; font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+.home-nav-btn svg { width: 15px; height: 15px; }
 
 .source-chip-row {
   margin-top: 10px;
@@ -350,6 +385,14 @@ a { color: inherit; }
 }
 .card-nav-btn svg { width: 14px; height: 14px; }
 .card-nav-btn.is-unverified { background: var(--terracotta); }
+.admin-pick-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 19px; height: 19px; border-radius: 6px; flex: 0 0 auto;
+  background: #2E6E8E; color: #fff; vertical-align: middle;
+  margin-left: 4px;
+}
+.admin-pick-badge svg { width: 11px; height: 11px; }
+.detail-title .admin-pick-badge, .dt-name-title .admin-pick-badge { margin-left: 6px; }
 .card-quick-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 5px; }
 .qstat {
   display: inline-flex; align-items: center; gap: 3px;
@@ -424,9 +467,11 @@ a { color: inherit; }
 @media (prefers-color-scheme: dark) { .tab-btn.is-active { color: #d9c98f; } }
 
 /* ============ Sheets (bottom sheet) ============ */
+/* Leaflet's own panes stack up to z-index:700 (popupPane) internally — these
+   sheets need to sit well above that or the map renders on top of them. */
 .sheet-backdrop {
   position: fixed; inset: 0; background: rgba(20,16,10,0.45);
-  z-index: 90; opacity: 0; transition: opacity .2s;
+  z-index: 900; opacity: 0; transition: opacity .2s;
 }
 .sheet-backdrop.is-visible { opacity: 1; }
 
@@ -435,7 +480,7 @@ a { color: inherit; }
   background: var(--parchment);
   border-radius: 22px 22px 0 0;
   box-shadow: var(--shadow-lg);
-  z-index: 100;
+  z-index: 1000;
   max-height: 86vh;
   display: flex; flex-direction: column;
   transform: translateY(105%);
@@ -447,6 +492,13 @@ a { color: inherit; }
   width: 40px; height: 4px; background: var(--stone-light);
   border-radius: 999px; margin: 10px auto 4px;
   flex: 0 0 auto;
+}
+.sheet-close-btn {
+  position: absolute; top: 12px; left: 14px; z-index: 2;
+  width: 34px; height: 34px; border-radius: 999px;
+  border: none; background: var(--parchment-dark); color: var(--ink-soft);
+  font-size: 1.3rem; line-height: 1; cursor: pointer;
+  display: grid; place-items: center;
 }
 .sheet-header {
   display: flex; align-items: center; justify-content: space-between;
@@ -514,7 +566,16 @@ a { color: inherit; }
 .day-add-chip.is-in { background: var(--forest-dark); border-color: var(--forest-dark); color: #fff; }
 
 /* ============ Itinerary tab ============ */
-.itinerary-layout { display: flex; flex-direction: column; height: 100%; }
+/* Scoped to .is-active — an unscoped #view-itinerary{display:flex} would (via
+   ID specificity) override .view{display:none} even while inactive, making
+   this view permanently visible on top of whichever tab is actually open. */
+#view-itinerary.is-active { display: flex; flex-direction: column; }
+.shared-itinerary-panel {
+  flex: 0 0 auto; overflow-y: auto; max-height: 42%;
+  background: rgba(193,80,46,0.06); border-bottom: 1px solid rgba(193,80,46,0.25);
+}
+.shared-itinerary-panel .section-heading h2 { color: var(--terracotta); }
+.itinerary-layout { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .itinerary-days-panel { flex: 0 1 auto; overflow-y: auto; padding-bottom: 8px; }
 .itinerary-map-panel { flex: 1 1 260px; min-height: 220px; position: relative; }
 @media (min-width: 760px) {
@@ -620,6 +681,13 @@ a { color: inherit; }
   border: 3px solid #fff; transform: none;
 }
 .cordon-marker.is-base svg { transform: none; width: 20px; height: 20px; }
+.cordon-marker.is-home {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid #fff; transform: none;
+  box-shadow: 0 0 0 3px rgba(214,69,80,0.35), var(--shadow-md);
+}
+.cordon-marker.is-home svg { transform: none; width: 20px; height: 20px; }
+.cordon-marker.is-home .marker-number-badge { transform: none; }
 .cordon-marker.is-destination {
   width: 38px; height: 38px; background: #6b4ea6 !important; border-radius: 50% 50% 50% 4px;
   border: 3px solid #fff;
@@ -630,11 +698,52 @@ a { color: inherit; }
   background: rgba(27,67,50,0.85); border-radius: 50%;
   display: grid; place-items: center; color: #fff; font-weight: 700;
   border: 2px solid rgba(255,255,255,0.8);
+  /* extra ring so a cluster ("N places grouped here") never looks like a
+     single place's colored icon marker, even at a glance */
+  box-shadow: 0 0 0 3px rgba(27,67,50,0.35);
 }
 
 .leaflet-control-zoom a { border-radius: 8px !important; }
+
+/* ---- hover preview tooltip on map markers (desktop mouse) ---- */
+.leaflet-tooltip.map-hover-tooltip {
+  background: var(--white);
+  border: 1px solid rgba(110,75,42,0.15);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  padding: 0;
+  opacity: 1;
+  max-width: 240px;
+  pointer-events: none;
+}
+.leaflet-tooltip.map-hover-tooltip::before { border-top-color: var(--white); }
+.map-hover-card { padding: 9px 11px; }
+.map-hover-header { display: flex; align-items: center; gap: 8px; }
+.map-hover-icon { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #fff; flex: 0 0 auto; }
+.map-hover-icon svg { width: 15px; height: 15px; }
+.map-hover-title { font-family: var(--font-head); font-weight: 700; font-size: 0.86rem; color: var(--ink); line-height: 1.25; }
+.map-hover-desc {
+  margin: 6px 0 0; font-size: 0.75rem; color: var(--ink-soft); line-height: 1.4; max-width: 210px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* ---- tap version of the same preview (touch devices — no hover) ---- */
+.leaflet-popup.map-tap-popup .leaflet-popup-content-wrapper {
+  background: var(--white); border-radius: 12px; box-shadow: var(--shadow-md); padding: 0;
+}
+.leaflet-popup.map-tap-popup .leaflet-popup-content { margin: 0; width: auto !important; }
+.leaflet-popup.map-tap-popup .leaflet-popup-tip { background: var(--white); }
+.leaflet-popup.map-tap-popup .map-hover-card { cursor: pointer; padding-bottom: 4px; }
+.leaflet-popup.map-tap-popup .leaflet-popup-close-button {
+  color: var(--stone); font-size: 20px; padding: 6px 8px 0 0;
+}
+.map-hover-tap-hint {
+  padding: 6px 11px 9px; font-size: 0.7rem; font-weight: 700; color: var(--terracotta);
+  border-top: 1px solid var(--parchment-dark); text-align: center;
+}
 .day-route-badge {
   width: 26px; height: 26px; border-radius: 50%; background: var(--terracotta); color: #fff;
   display: grid; place-items: center; font-weight: 700; font-size: 0.78rem;
   border: 2px solid #fff; box-shadow: var(--shadow-sm);
 }
+.day-route-badge.day-route-badge-shared { background: #2E6E8E; }

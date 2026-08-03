@@ -6,10 +6,18 @@ import { navLink } from './utils.js';
 const dayTabsEl = document.getElementById('day-tabs');
 const dayItemListEl = document.getElementById('day-item-list');
 const addDayBtn = document.getElementById('add-day-btn');
+const headingTitleEl = document.getElementById('itinerary-heading-title');
+const headingSubEl = document.getElementById('itinerary-heading-sub');
+
+const sharedPanelEl = document.getElementById('shared-itinerary-panel');
+const sharedDayTabsEl = document.getElementById('shared-day-tabs');
+const sharedDayItemListEl = document.getElementById('shared-day-item-list');
+let activeSharedDay = null;
 
 let itMap;
 let itMarkersLayer;
-let itPolyline;
+let itPolyline; // personal/admin-edited day route
+let itSharedPolyline; // shared (admin-recommended) day route, shown alongside it
 
 function upIcon() {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
@@ -31,15 +39,33 @@ function trashIcon() {
 }
 
 function ensureActiveDay() {
-  if (!store.itinerary.days.find((d) => d.id === store.activeItineraryDay)) {
-    store.activeItineraryDay = store.itinerary.days[0]?.id ?? null;
+  const days = store.activeItinerary().days;
+  if (!days.find((d) => d.id === store.activeItineraryDay)) {
+    store.activeItineraryDay = days[0]?.id ?? null;
+  }
+}
+
+function ensureActiveSharedDay() {
+  const days = store.sharedItinerary?.days || [];
+  if (!days.find((d) => d.id === activeSharedDay)) {
+    activeSharedDay = days.find((d) => d.itemIds.length > 0)?.id ?? days[0]?.id ?? null;
+  }
+}
+
+function renderHeading() {
+  if (store.isAdmin) {
+    headingTitleEl.textContent = 'עריכת המסלול המשותף';
+    headingSubEl.textContent = 'מה שתבנו כאן מוצג לכל מבקרי האתר, לצפייה בלבד';
+  } else {
+    headingTitleEl.textContent = 'תכנון ימי הטיול';
+    headingSubEl.textContent = 'בחרו מקומות מהמפה או מהרשימה והוסיפו אותם ליום';
   }
 }
 
 function renderDayTabs() {
   ensureActiveDay();
   dayTabsEl.innerHTML = '';
-  store.itinerary.days.forEach((day) => {
+  store.activeItinerary().days.forEach((day) => {
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.className = `day-tab ${day.id === store.activeItineraryDay ? 'is-active' : ''}`;
@@ -80,7 +106,7 @@ function renderDayToolbar(day) {
 
 function renderDayItems() {
   dayItemListEl.innerHTML = '';
-  const day = store.itinerary.days.find((d) => d.id === store.activeItineraryDay);
+  const day = store.activeItinerary().days.find((d) => d.id === store.activeItineraryDay);
   if (!day) {
     const empty = document.createElement('p');
     empty.className = 'empty-state';
@@ -141,6 +167,31 @@ function renderDayItems() {
   });
 }
 
+function addDayMarkers(day, badgeClass) {
+  const points = [];
+  if (!day) return points;
+  day.itemIds.forEach((itemId, idx) => {
+    const item = store.itemById(itemId);
+    if (!item || !item.geocoded) return;
+    const marker = L.marker([item.lat, item.lng], {
+      icon: L.divIcon({
+        className: '',
+        html: `<div class="day-route-badge ${badgeClass}">${idx + 1}</div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+      }),
+    });
+    marker.on('click', () => openDetailSheet(item));
+    marker.bindTooltip(item.name, { direction: 'top' });
+    itMarkersLayer.addLayer(marker);
+    points.push([item.lat, item.lng]);
+  });
+  return points;
+}
+
+// One shared map for both the personal/admin-edited day (below) and, for
+// non-admin visitors, the admin-recommended day (above) — shown together so
+// there's a single source of truth instead of two separate map widgets.
 function renderDayMap() {
   if (!itMap) return;
   itMarkersLayer.clearLayers();
@@ -148,31 +199,28 @@ function renderDayMap() {
     itMap.removeLayer(itPolyline);
     itPolyline = null;
   }
-
-  const day = store.itinerary.days.find((d) => d.id === store.activeItineraryDay);
-  const points = [];
-  if (day) {
-    day.itemIds.forEach((itemId, idx) => {
-      const item = store.itemById(itemId);
-      if (!item || !item.geocoded) return;
-      const marker = L.marker([item.lat, item.lng], {
-        icon: L.divIcon({
-          className: '',
-          html: `<div class="day-route-badge">${idx + 1}</div>`,
-          iconSize: [26, 26],
-          iconAnchor: [13, 13],
-        }),
-      });
-      marker.on('click', () => openDetailSheet(item));
-      marker.bindTooltip(item.name, { direction: 'top' });
-      itMarkersLayer.addLayer(marker);
-      points.push([item.lat, item.lng]);
-    });
+  if (itSharedPolyline) {
+    itMap.removeLayer(itSharedPolyline);
+    itSharedPolyline = null;
   }
 
-  if (points.length >= 2) {
-    itPolyline = L.polyline(points, { color: '#c1502e', weight: 3, dashArray: '6 6', opacity: 0.85 }).addTo(itMap);
+  let points = [];
+
+  if (!store.isAdmin) {
+    const sharedDay = (store.sharedItinerary?.days || []).find((d) => d.id === activeSharedDay);
+    const sharedPoints = addDayMarkers(sharedDay, 'day-route-badge-shared');
+    if (sharedPoints.length >= 2) {
+      itSharedPolyline = L.polyline(sharedPoints, { color: '#2E6E8E', weight: 3, dashArray: '6 6', opacity: 0.85 }).addTo(itMap);
+    }
+    points = points.concat(sharedPoints);
   }
+
+  const day = store.activeItinerary().days.find((d) => d.id === store.activeItineraryDay);
+  const personalPoints = addDayMarkers(day, '');
+  if (personalPoints.length >= 2) {
+    itPolyline = L.polyline(personalPoints, { color: '#c1502e', weight: 3, dashArray: '6 6', opacity: 0.85 }).addTo(itMap);
+  }
+  points = points.concat(personalPoints);
 
   if (points.length > 0) {
     itMap.fitBounds(L.latLngBounds(points).pad(0.25), { maxZoom: 13 });
@@ -182,9 +230,70 @@ function renderDayMap() {
 }
 
 function renderAll() {
+  renderHeading();
+  ensureActiveSharedDay();
   renderDayTabs();
   renderDayItems();
   renderDayMap();
+  renderSharedItinerary();
+}
+
+// ---- shared (admin-curated) itinerary list, shown read-only to non-admin
+// visitors only — while logged in as admin, the main planner below IS this
+// same data, editable directly, so showing it a second time would be
+// redundant. Its route is drawn on the single map above (see renderDayMap).
+
+function renderSharedItinerary() {
+  if (store.isAdmin) {
+    sharedPanelEl.hidden = true;
+    return;
+  }
+
+  const days = store.sharedItinerary?.days || [];
+  const hasContent = days.some((d) => d.itemIds.length > 0);
+  sharedPanelEl.hidden = !hasContent;
+  if (!hasContent) return;
+
+  sharedDayTabsEl.innerHTML = '';
+  days.forEach((day) => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = `day-tab ${day.id === activeSharedDay ? 'is-active' : ''}`;
+    tab.textContent = day.name;
+    tab.addEventListener('click', () => {
+      activeSharedDay = day.id;
+      renderAll();
+    });
+    sharedDayTabsEl.appendChild(tab);
+  });
+
+  const day = days.find((d) => d.id === activeSharedDay);
+  sharedDayItemListEl.innerHTML = '';
+  if (!day || day.itemIds.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-state';
+    empty.textContent = 'אין עדיין מקומות ליום הזה.';
+    sharedDayItemListEl.appendChild(empty);
+    return;
+  }
+  day.itemIds.forEach((itemId, idx) => {
+    const item = store.itemById(itemId);
+    if (!item) return;
+    const meta = categoryMeta(item.category);
+    const nav = navLink(item);
+    const row = document.createElement('div');
+    row.className = 'day-item';
+    row.innerHTML = `
+      <span class="day-item-badge" style="background:${meta.color}">${idx + 1}</span>
+      <span class="day-item-name">${item.name}</span>
+      <span class="day-item-actions">
+        <a class="day-item-nav-btn ${nav.verified ? '' : 'is-unverified'}" href="${nav.url}" target="_blank" rel="noopener" title="${nav.label}" aria-label="${nav.label}">${navIcon()}</a>
+      </span>
+    `;
+    row.querySelector('.day-item-name').addEventListener('click', () => openDetailSheet(item));
+    row.querySelector('.day-item-nav-btn').addEventListener('click', (e) => e.stopPropagation());
+    sharedDayItemListEl.appendChild(row);
+  });
 }
 
 export function initItinerary() {
@@ -205,6 +314,11 @@ export function initItinerary() {
   store.on('items', renderAll);
   store.on('itinerary', renderAll);
   store.on('itinerary-changed', renderAll);
+  store.on('shared-state', renderAll);
+  store.on('admin-session', () => {
+    store.activeItineraryDay = null;
+    renderAll();
+  });
   store.on('tab', (tab) => {
     if (tab === 'itinerary') {
       setTimeout(() => {

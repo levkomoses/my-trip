@@ -7,6 +7,9 @@ import { initFavorites } from './favorites.js';
 import { initItinerary } from './itinerary.js';
 import { initRenderSync } from './render.js';
 import { initTrailSort } from './trail-sort.js';
+import { loadSharedState } from './shared-picks.js';
+import { initAdminSession } from './admin-session.js';
+import { googleMapsNavUrl } from './utils.js';
 
 const splitQuery = window.matchMedia('(min-width: 860px)');
 
@@ -82,10 +85,19 @@ async function boot() {
   initRenderSync();
   initTrailSort();
   initViewToggle();
+  initAdminSession();
 
   try {
     const items = await loadAllItems();
     store.setItems(items);
+    loadSharedState().then((state) => store.setSharedState(state));
+
+    const homeItem = items.find((it) => it.category === 'home' && it.geocoded);
+    if (homeItem) {
+      const homeBtn = document.getElementById('home-nav-btn');
+      homeBtn.href = googleMapsNavUrl(homeItem.lat, homeItem.lng);
+      homeBtn.hidden = false;
+    }
   } catch (err) {
     console.error(err);
     const main = document.querySelector('.view-container');

@@ -28,3 +28,5 @@ export function closeAllSheets() {
 }
 
 backdrop.addEventListener('click', closeAllSheets);
+
+document.getElementById('detail-sheet-close-btn')?.addEventListener('click', closeAllSheets);

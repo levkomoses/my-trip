@@ -10,9 +10,18 @@ const resultsEl = document.getElementById('destination-search-results');
 const destCurrent = document.getElementById('destination-current');
 const destCurrentLabel = document.getElementById('destination-current-label');
 const clearBtn = document.getElementById('destination-clear-btn');
+const difficultySeg = document.getElementById('seg-difficulty');
 
 function updatePanelVisibility() {
-  panel.hidden = !store.filters.sources.has('trail');
+  // Distance sorting (from Cordon or a custom destination) is useful for any
+  // category, so the panel itself is always shown; only the "difficulty"
+  // option is trail-specific and hides otherwise.
+  panel.hidden = false;
+  const trailActive = store.filters.sources.has('trail');
+  difficultySeg.hidden = !trailActive;
+  if (!trailActive && store.trailSort.mode === 'difficulty') {
+    store.setTrailSort({ mode: 'drive' });
+  }
 }
 
 function syncUI() {

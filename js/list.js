@@ -6,7 +6,7 @@ const resultsEl = document.getElementById('list-results');
 const metaEl = document.getElementById('list-meta');
 
 function render() {
-  let filtered = store.items.filter((it) => matchesFilters(it, store.filters, (id) => store.isFavorite(id)));
+  let filtered = store.items.filter((it) => matchesFilters(it, store.filters, (id) => store.isFavoriteOrShared(id)));
   filtered = sortByTrailMode(filtered, store.trailSort);
   metaEl.textContent = `מציג ${filtered.length} מתוך ${store.items.length} מקומות`;
   resultsEl.innerHTML = '';
@@ -33,4 +33,6 @@ export function initList() {
   store.on('favorites', render);
   store.on('trail-sort', render);
   store.on('view-mode', render);
+  store.on('shared-state', render);
+  store.on('admin-session', render);
 }

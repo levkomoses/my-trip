@@ -1,5 +1,17 @@
 [
   {
+    "name": "La Terrasse du Mont-Blanc",
+    "type": "מקום לינה",
+    "cost": "",
+    "website": "",
+    "drive_min": 0,
+    "desc": "הבית שלנו בקורדון — נקודת המוצא והסיום של כל יום.",
+    "category": "home",
+    "lat": 45.9155189,
+    "lng": 6.6064499,
+    "place_id": null
+  },
+  {
     "name": "(Alpine Coaster) Luge Alpine Coaster - Domaine des Planards",
     "type": "מגלשת הרים",
     "cost": "מטר עם ספירלות וקפיצות, מגיל 3 40 אירו, 6 נסיעות: 47.50 , מושלם לכל הקבוצה. אירו, 10 נסיעות: 76 אירו",

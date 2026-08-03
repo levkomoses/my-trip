@@ -43,10 +43,20 @@
         </div>
       </div>
 
-      <div class="search-row">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
-        <input id="search-input" type="search" placeholder="חיפוש לפי שם, סוג, קטגוריה..." autocomplete="off" />
-        <button id="search-clear" class="search-clear" type="button" hidden aria-label="נקה חיפוש">&times;</button>
+      <div class="search-wrap">
+        <div class="search-row">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <input id="search-input" type="search" placeholder="חיפוש לפי שם, סוג, קטגוריה..." autocomplete="off" />
+          <button id="search-clear" class="search-clear" type="button" hidden aria-label="נקה חיפוש">&times;</button>
+        </div>
+        <div id="search-suggestions" class="search-suggestions" hidden></div>
+      </div>
+
+      <div class="home-nav-row">
+        <a id="home-nav-btn" class="home-nav-btn" href="#" target="_blank" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>
+          <span>ניווט הביתה</span>
+        </a>
       </div>
 
       <div id="source-chip-row" class="source-chip-row"></div>
@@ -56,7 +66,7 @@
         <div class="trail-sort-segments" id="trail-sort-segments">
           <button type="button" class="seg-btn is-active" data-mode="drive">מרחק מקורדון</button>
           <button type="button" class="seg-btn" data-mode="destination">מרחק מיעד</button>
-          <button type="button" class="seg-btn" data-mode="difficulty">קלות ← קושי</button>
+          <button type="button" class="seg-btn" data-mode="difficulty" id="seg-difficulty">קלות ← קושי</button>
         </div>
         <div id="trail-destination-picker" class="trail-destination-picker" hidden>
           <div class="destination-row">
@@ -95,11 +105,19 @@
       </section>
 
       <section id="view-itinerary" class="view" aria-label="מסלול יומי">
+        <div id="shared-itinerary-panel" class="shared-itinerary-panel" hidden>
+          <div class="section-heading">
+            <h2>המסלול המומלץ שלנו</h2>
+            <p>נבחר על ידי מארגן הטיול — לצפייה בלבד</p>
+          </div>
+          <div id="shared-day-tabs" class="day-tabs"></div>
+          <div id="shared-day-item-list" class="day-item-list"></div>
+        </div>
         <div class="itinerary-layout">
           <div class="itinerary-days-panel">
             <div class="section-heading">
-              <h2>תכנון ימי הטיול</h2>
-              <p>בחרו מקומות מהמפה או מהרשימה והוסיפו אותם ליום</p>
+              <h2 id="itinerary-heading-title">תכנון ימי הטיול</h2>
+              <p id="itinerary-heading-sub">בחרו מקומות מהמפה או מהרשימה והוסיפו אותם ליום</p>
             </div>
             <div id="day-tabs" class="day-tabs"></div>
             <button id="add-day-btn" class="btn btn-outline btn-block" type="button">+ הוספת יום</button>
@@ -113,14 +131,14 @@
     </main>
 
     <nav class="tab-bar" aria-label="ניווט ראשי">
-      <button class="tab-btn is-active" data-tab="map" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/></svg>
-        <span>מפה</span>
-      </button>
       <button class="tab-btn" data-tab="list" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>
         <span class="tab-label-narrow">רשימה</span>
         <span class="tab-label-wide">רשימה ומפה</span>
+      </button>
+      <button class="tab-btn is-active" data-tab="map" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/></svg>
+        <span>מפה</span>
       </button>
       <button class="tab-btn" data-tab="favorites" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4.5 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8Z"/></svg>
@@ -148,6 +166,7 @@
 
     <div id="detail-sheet" class="sheet detail-sheet" aria-hidden="true">
       <div class="sheet-handle"></div>
+      <button id="detail-sheet-close-btn" class="sheet-close-btn" type="button" aria-label="סגירה וחזרה">&times;</button>
       <div class="sheet-body" id="detail-sheet-body"></div>
     </div>
 

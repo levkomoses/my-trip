@@ -3,7 +3,11 @@ import { categoryMeta, categoryIconSvg } from './categories.js';
 import { driveTimeLabel, websiteLink, navLink } from './utils.js';
 import { openSheet, closeSheet } from './sheets.js';
 
-const DIFFICULTY_LABEL = { Easy: 'קלה', Moderate: 'בינונית' };
+const DIFFICULTY_LABEL = { Easy: 'קלה', Moderate: 'בינונית', Hard: 'קשה' };
+
+function walkHoursLabel(hours) {
+  return hours < 1 ? `${Math.round(hours * 60)} דק'` : `${hours} שע'`;
+}
 
 function starIcon() {
   return '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="m12 4.5 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8Z"/></svg>';
@@ -13,6 +17,9 @@ function starOutlineIcon() {
 }
 function clockIcon() {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+}
+function walkIcon() {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.6" fill="currentColor" stroke="none"/><path d="M10.5 21l1.5-5.5-2-2 .7-4.5c1.3-1 2.6-1.2 4-.3l2.3 1.6M12 15.5l3.5 1.5 1.5 4M10.8 9l-3.3 1.2-1 3.3"/></svg>';
 }
 function carIcon() {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16V11l2-5h12l2 5v5"/><path d="M4 16h16M7 16v2M17 16v2"/><circle cx="7.5" cy="16" r="1.2" fill="currentColor" stroke="none"/><circle cx="16.5" cy="16" r="1.2" fill="currentColor" stroke="none"/></svg>';
@@ -26,6 +33,16 @@ function pinOffIcon() {
 function navIcon() {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 17-8-8 17-2-7-7-2Z"/></svg>';
 }
+function adminPickIcon() {
+  return starIcon();
+}
+function adminPickBadgeHtml(item) {
+  // While logged in as admin, the star itself already IS the shared pick —
+  // showing this badge too would just double up on the same signal.
+  return !store.isAdmin && store.isSharedFavorite(item.id)
+    ? `<span class="admin-pick-badge" title="מומלץ על ידי המארגן">${adminPickIcon()}</span>`
+    : '';
+}
 function linkIcon() {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14 20 4M14 4h6v6M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>';
 }
@@ -36,7 +53,7 @@ function statPills(item) {
     pills.push(`<span class="stat-pill">${carIcon()}<b>${item.drive_min}</b> דק' נסיעה</span>`);
   }
   if (item.source === 'trail') {
-    pills.push(`<span class="stat-pill">${clockIcon()}<b>${item.meta.walk_hours}</b> שע' הליכה</span>`);
+    pills.push(`<span class="stat-pill">${walkIcon()}<b>${walkHoursLabel(item.meta.walk_hours)}</b> הליכה</span>`);
     pills.push(`<span class="stat-pill">רמת קושי: <b>${DIFFICULTY_LABEL[item.meta.difficulty] || item.meta.difficulty}</b></span>`);
     if (item.meta.rating) {
       pills.push(`<span class="stat-pill">⭐ <b>${item.meta.rating}</b> (${item.meta.rating_count})</span>`);
@@ -76,6 +93,7 @@ function quickStatsHtml(item) {
   if (item.source === 'trail') {
     const diffLabel = DIFFICULTY_LABEL[item.meta.difficulty] || item.meta.difficulty;
     if (diffLabel) parts.push(`<span class="qstat qstat-diff">${diffLabel}</span>`);
+    if (item.meta.walk_hours != null) parts.push(`<span class="qstat">${walkIcon()}${walkHoursLabel(item.meta.walk_hours)}</span>`);
     if (item.meta.rating) {
       parts.push(`<span class="qstat">⭐ ${item.meta.rating}</span>`);
     }
@@ -113,11 +131,12 @@ export function createCardEl(item) {
       <div class="card-title-row">
         <span class="card-title">${item.name}</span>
         <span class="card-title-actions">
+          ${adminPickBadgeHtml(item)}
           ${(() => {
             const nav = navLink(item);
             return `<a class="card-nav-btn ${nav.verified ? '' : 'is-unverified'}" href="${nav.url}" target="_blank" rel="noopener" aria-label="${nav.label}" title="${nav.label}">${navIcon()}</a>`;
           })()}
-          <button class="card-fav-btn ${store.isFavorite(item.id) ? 'is-fav' : ''}" type="button" aria-label="הוסף למועדפים">
+          <button class="card-fav-btn ${store.isFavorite(item.id) ? 'is-fav' : ''}" type="button" aria-label="${store.isFavorite(item.id) ? 'הסר ממועדפים' : 'הוסף למועדפים'}">
             ${store.isFavorite(item.id) ? starIcon() : starOutlineIcon()}
           </button>
         </span>
@@ -131,8 +150,10 @@ export function createCardEl(item) {
   favBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     store.toggleFavorite(item.id);
-    favBtn.classList.toggle('is-fav');
-    favBtn.innerHTML = store.isFavorite(item.id) ? starIcon() : starOutlineIcon();
+    const nowFav = store.isFavorite(item.id);
+    favBtn.classList.toggle('is-fav', nowFav);
+    favBtn.innerHTML = nowFav ? starIcon() : starOutlineIcon();
+    favBtn.setAttribute('aria-label', nowFav ? 'הסר ממועדפים' : 'הוסף למועדפים');
   });
 
   el.querySelector('.card-nav-btn')?.addEventListener('click', (e) => e.stopPropagation());
@@ -224,13 +245,13 @@ export function createTableEl(items) {
         <tr data-item-id="${item.id}">
           <td class="dt-num"><span class="card-number-badge" style="position:static;border:none">${item.number}</span></td>
           <td class="dt-name">
-            <div class="dt-name-title">${item.name}</div>
+            <div class="dt-name-title">${adminPickBadgeHtml(item)}${item.name}</div>
             ${item.desc ? `<div class="dt-name-desc">${item.desc}</div>` : ''}
           </td>
           <td class="dt-cat"><span class="dt-cat-dot" style="background:${meta.color}"></span>${meta.label}</td>
           <td class="dt-drive">${item.drive_min != null ? item.drive_min + " דק'" : '—'}</td>
           <td class="dt-actions">
-            <button class="dt-fav-btn ${isFav ? 'is-fav' : ''}" type="button" aria-label="הוסף למועדפים">${isFav ? starIcon() : starOutlineIcon()}</button>
+            <button class="dt-fav-btn ${isFav ? 'is-fav' : ''}" type="button" aria-label="${isFav ? 'הסר ממועדפים' : 'הוסף למועדפים'}">${isFav ? starIcon() : starOutlineIcon()}</button>
             <a class="dt-nav-btn ${nav.verified ? '' : 'is-unverified'}" href="${nav.url}" target="_blank" rel="noopener" title="${nav.label}" aria-label="${nav.label}">${navIcon()}</a>
           </td>
         </tr>`;
@@ -258,8 +279,10 @@ export function createTableEl(items) {
       e.stopPropagation();
       const id = e.currentTarget.closest('tr').dataset.itemId;
       store.toggleFavorite(id);
-      btn.classList.toggle('is-fav');
-      btn.innerHTML = store.isFavorite(id) ? starIcon() : starOutlineIcon();
+      const nowFav = store.isFavorite(id);
+      btn.classList.toggle('is-fav', nowFav);
+      btn.innerHTML = nowFav ? starIcon() : starOutlineIcon();
+      btn.setAttribute('aria-label', nowFav ? 'הסר ממועדפים' : 'הוסף למועדפים');
     });
   });
   wrap.querySelectorAll('.dt-nav-btn').forEach((btn) => {
@@ -283,7 +306,7 @@ export function initRenderSync() {
 
 function renderDayChips(item, container) {
   container.innerHTML = '';
-  if (store.itinerary.days.length === 0) {
+  if (store.activeItinerary().days.length === 0) {
     const btn = document.createElement('button');
     btn.className = 'btn btn-outline btn-sm';
     btn.type = 'button';
@@ -297,7 +320,7 @@ function renderDayChips(item, container) {
     container.appendChild(btn);
     return;
   }
-  store.itinerary.days.forEach((day) => {
+  store.activeItinerary().days.forEach((day) => {
     const inDay = day.itemIds.includes(item.id);
     const chip = document.createElement('button');
     chip.type = 'button';
@@ -325,10 +348,10 @@ export function openDetailSheet(item) {
     <div class="detail-head">
       <div class="detail-icon" style="background:${meta.color}">${categoryIconSvg(item.category)}</div>
       <div style="flex:1;min-width:0">
-        <div class="detail-title">${item.name}</div>
+        <div class="detail-title">${adminPickBadgeHtml(item)}${item.name}</div>
         <div class="detail-sub">${meta.label}${item.geocoded ? '' : ' · ' + pinOffIcon() + ' מיקום לא מאומת'}</div>
       </div>
-      <button class="detail-fav-btn ${isFav ? 'is-fav' : ''}" type="button" aria-label="הוסף למועדפים">
+      <button class="detail-fav-btn ${isFav ? 'is-fav' : ''}" type="button" aria-label="${isFav ? 'הסר ממועדפים' : 'הוסף למועדפים'}">
         ${isFav ? starIcon() : starOutlineIcon()}
       </button>
     </div>
@@ -348,8 +371,10 @@ export function openDetailSheet(item) {
   const favBtn = body.querySelector('.detail-fav-btn');
   favBtn.addEventListener('click', () => {
     store.toggleFavorite(item.id);
-    favBtn.classList.toggle('is-fav');
-    favBtn.innerHTML = store.isFavorite(item.id) ? starIcon() : starOutlineIcon();
+    const nowFav = store.isFavorite(item.id);
+    favBtn.classList.toggle('is-fav', nowFav);
+    favBtn.innerHTML = nowFav ? starIcon() : starOutlineIcon();
+    favBtn.setAttribute('aria-label', nowFav ? 'הסר ממועדפים' : 'הוסף למועדפים');
     store.emit('favorites-card-sync', item.id);
   });
 

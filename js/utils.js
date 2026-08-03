@@ -24,11 +24,18 @@ export function matchesFilters(item, filters, isFavorite) {
   }
 
   if (filters.search) {
-    const q = normalize(filters.search);
-    const haystack = normalize(
-      [item.name, item.desc, item.category, item.meta?.type].filter(Boolean).join(' ')
-    );
-    if (!haystack.includes(q)) return false;
+    const raw = filters.search.trim();
+    if (/^\d+$/.test(raw)) {
+      // A pure number searches by the card's own # badge, not free text —
+      // e.g. typing "1" matches #1, #10, #101, anything containing "1".
+      if (!String(item.number).includes(raw)) return false;
+    } else {
+      const q = normalize(raw);
+      const haystack = normalize(
+        [item.name, item.desc, item.category, item.meta?.type].filter(Boolean).join(' ')
+      );
+      if (!haystack.includes(q)) return false;
+    }
   }
 
   return true;
@@ -44,23 +51,30 @@ export function haversineKm(lat1, lng1, lat2, lng2) {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
-const DIFFICULTY_RANK = { Easy: 0, Moderate: 1 };
+const DIFFICULTY_RANK = { Easy: 0, Moderate: 1, Hard: 2 };
+
+// Distance from "the destination" — the custom point if one is set (map-click
+// or place search), otherwise Cordon itself (falls back to drive_min, the
+// real driving-time proxy, rather than straight-line to Cordon's coordinates).
+function destinationDistance(item, trailSort) {
+  if (trailSort.destination) {
+    const { lat, lng } = trailSort.destination;
+    return item.geocoded ? haversineKm(lat, lng, item.lat, item.lng) : Infinity;
+  }
+  return item.drive_min ?? Infinity;
+}
 
 export function sortByTrailMode(items, trailSort) {
   if (trailSort.mode === 'difficulty') {
     return [...items].sort((a, b) => {
-      const ra = a.source === 'trail' ? DIFFICULTY_RANK[a.meta.difficulty] ?? 2 : 3;
-      const rb = b.source === 'trail' ? DIFFICULTY_RANK[b.meta.difficulty] ?? 2 : 3;
-      return ra - rb;
+      const ra = a.source === 'trail' ? DIFFICULTY_RANK[a.meta.difficulty] ?? 3 : 4;
+      const rb = b.source === 'trail' ? DIFFICULTY_RANK[b.meta.difficulty] ?? 3 : 4;
+      if (ra !== rb) return ra - rb;
+      return destinationDistance(a, trailSort) - destinationDistance(b, trailSort);
     });
   }
-  if (trailSort.mode === 'destination' && trailSort.destination) {
-    const { lat, lng } = trailSort.destination;
-    return [...items].sort((a, b) => {
-      const da = a.geocoded ? haversineKm(lat, lng, a.lat, a.lng) : Infinity;
-      const db = b.geocoded ? haversineKm(lat, lng, b.lat, b.lng) : Infinity;
-      return da - db;
-    });
+  if (trailSort.mode === 'destination' || trailSort.mode === 'drive') {
+    return [...items].sort((a, b) => destinationDistance(a, trailSort) - destinationDistance(b, trailSort));
   }
   return items;
 }

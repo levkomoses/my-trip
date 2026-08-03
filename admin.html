@@ -55,11 +55,24 @@
         <p id="admin-login-error" class="admin-error" hidden></p>
       </section>
 
+      <section id="admin-dupes-panel" class="admin-panel admin-panel-wide" hidden>
+        <div class="admin-toolbar">
+          <h2>סריקת כפילויות אפשריות</h2>
+          <button id="dupes-close-btn" class="btn btn-outline" type="button">חזרה לרשימה</button>
+        </div>
+        <p class="admin-dupes-note">בודק את כל הרשומות זו מול זו — לפי שם דומה ו/או קרבה גיאוגרפית של עד 150 מ' (אותו מקור נתונים בלבד). מוחקים ישירות מכאן.</p>
+        <div id="admin-dupes-results"></div>
+      </section>
+
       <section id="admin-main" class="admin-panel admin-panel-wide" hidden>
         <div class="admin-toolbar">
           <div class="admin-source-tabs" id="admin-source-tabs"></div>
-          <button id="admin-add-btn" class="btn btn-primary" type="button">+ הוספת מקום</button>
+          <div class="admin-toolbar-actions">
+            <button id="admin-scan-dupes-btn" class="btn btn-outline" type="button">סריקת כפילויות</button>
+            <button id="admin-add-btn" class="btn btn-primary" type="button">+ הוספת מקום</button>
+          </div>
         </div>
+        <p class="admin-dupes-note">מועדפים ומסלול יומי משותפים נערכים עכשיו ישירות באתר הרגיל (הכוכב והמסלול היומי) — כשאתם מחוברים כאן, הם עורכים את הגרסה שכולם רואים.</p>
         <div id="admin-table-wrap" class="admin-table-wrap">
           <table class="admin-table">
             <thead>
@@ -100,6 +113,19 @@
           <label>קטגוריה<select id="f-category" required></select></label>
           <label>זמן נסיעה מקורדון (דקות)<input id="f-drive-min" type="number" min="0" /></label>
           <label>אתר רשמי (URL)<input id="f-website" type="url" placeholder="https://..." /></label>
+
+          <label class="admin-checkbox-label">
+            <input id="f-favorite" type="checkbox" />
+            הצג כהמלצת המארגן (מועדף משותף לכולם)
+          </label>
+
+          <label>חיפוש לפי כתובת
+            <div class="admin-address-row">
+              <input id="f-address" type="text" placeholder="למשל: 710 Rte de la Plagne, 74700 Cordon, France" />
+              <button id="f-geocode-btn" type="button" class="btn btn-sm btn-outline">איתור מיקום</button>
+            </div>
+          </label>
+          <div id="f-geocode-error" class="admin-error" hidden></div>
 
           <div class="admin-form-row">
             <label>קו רוחב (lat)<input id="f-lat" type="number" step="any" /></label>

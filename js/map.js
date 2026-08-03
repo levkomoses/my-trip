@@ -4,9 +4,8 @@ import { categoryIconSvg, categoryMeta } from './categories.js';
 import { openDetailSheet } from './render.js';
 
 const CORDON = [45.918, 6.6075];
+const canHover = window.matchMedia('(hover: hover)').matches;
 
-const homeIconSvg =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>';
 const flagIconSvg =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 5c3-1.5 5 1.5 8 0l1 6c-3 1.5-5-1.5-8 0"/></svg>';
 
@@ -23,9 +22,10 @@ function makeDivIcon(item, highlighted = false) {
   const meta = categoryMeta(item.category);
   const favClass = store.isFavorite(item.id) ? 'is-fav' : '';
   const hiClass = highlighted ? 'is-highlighted' : '';
+  const homeClass = item.category === 'home' ? 'is-home' : '';
   return L.divIcon({
     className: '',
-    html: `<div class="cordon-marker ${favClass} ${hiClass}" style="background:${meta.color}">${categoryIconSvg(item.category)}<span class="marker-number-badge">${item.number}</span></div>`,
+    html: `<div class="cordon-marker ${favClass} ${hiClass} ${homeClass}" style="background:${meta.color}">${categoryIconSvg(item.category)}<span class="marker-number-badge">${item.number}</span></div>`,
     iconSize: [34, 34],
     iconAnchor: [17, 30],
     popupAnchor: [0, -28],
@@ -35,8 +35,11 @@ function makeDivIcon(item, highlighted = false) {
 function clusterIconFn(cluster) {
   const count = cluster.getChildCount();
   const size = count < 10 ? 34 : count < 30 ? 40 : 48;
+  // "+" prefix makes it unambiguous this is a count of grouped places, not a
+  // specific place's number badge (those look similar otherwise — both small
+  // dark circles with a number — and the two get confused on the live map).
   return L.divIcon({
-    html: `<div class="marker-cluster-cordon" style="width:${size}px;height:${size}px;font-size:${count < 10 ? 12 : 13}px">${count}</div>`,
+    html: `<div class="marker-cluster-cordon" style="width:${size}px;height:${size}px;font-size:${count < 10 ? 12 : 13}px">+${count}</div>`,
     className: '',
     iconSize: [size, size],
   });
@@ -49,18 +52,6 @@ export function initMap() {
     maxZoom: 18,
     attribution: '&copy; OpenStreetMap contributors',
   }).addTo(map);
-
-  L.marker(CORDON, {
-    icon: L.divIcon({
-      className: '',
-      html: `<div class="cordon-marker is-base">${homeIconSvg}</div>`,
-      iconSize: [40, 40],
-      iconAnchor: [20, 20],
-    }),
-    zIndexOffset: 1000,
-  })
-    .addTo(map)
-    .bindTooltip('קורדון — הבסיס שלנו', { direction: 'top' });
 
   clusterGroup = L.markerClusterGroup({
     iconCreateFunction: clusterIconFn,
@@ -107,20 +98,79 @@ export function initMap() {
   });
 }
 
+function hoverCardHtml(item) {
+  const meta = categoryMeta(item.category);
+  return `
+    <div class="map-hover-card">
+      <div class="map-hover-header">
+        <span class="map-hover-icon" style="background:${meta.color}">${categoryIconSvg(item.category)}</span>
+        <span class="map-hover-title">${item.name}</span>
+      </div>
+      ${item.desc ? `<p class="map-hover-desc">${item.desc}</p>` : ''}
+    </div>
+  `;
+}
+
 function renderMarkers() {
   clusterGroup.clearLayers();
   markerByItemId.clear();
 
-  const filtered = store.items.filter((it) => matchesFilters(it, store.filters, (id) => store.isFavorite(id)));
+  const filtered = store.items.filter((it) => matchesFilters(it, store.filters, (id) => store.isFavoriteOrShared(id)));
   const geocoded = filtered.filter((it) => it.geocoded);
   const missing = filtered.length - geocoded.length;
 
+  const openFullDetail = (item) => {
+    openDetailSheet(item);
+    store.emit('marker-focus', item);
+  };
+
   geocoded.forEach((item) => {
     const marker = L.marker([item.lat, item.lng], { icon: makeDivIcon(item) });
-    marker.on('click', () => {
-      openDetailSheet(item);
-      store.emit('marker-focus', item);
-    });
+
+    if (canHover) {
+      // Real mouse: hover shows the preview, click goes straight to full detail.
+      marker.on('click', () => openFullDetail(item));
+      marker.bindTooltip(hoverCardHtml(item), {
+        direction: 'top',
+        offset: [0, -30],
+        className: 'map-hover-tooltip',
+        opacity: 1,
+      });
+    } else {
+      // Touch: first tap shows the same preview as a tappable popup; tapping
+      // the preview itself opens the full detail sheet (two-step, so a tap
+      // meant to just glance at the map doesn't always jump into a full sheet).
+      marker.bindPopup(hoverCardHtml(item) + '<div class="map-hover-tap-hint">הקישו שוב לפרטים מלאים</div>', {
+        closeButton: true,
+        className: 'map-hover-tooltip map-tap-popup',
+        maxWidth: 240,
+        autoPan: true,
+      });
+      let outsideCloseHandler = null;
+      marker.on('popupopen', (e) => {
+        const popupEl = e.popup.getElement();
+        popupEl?.querySelector('.map-hover-card')?.addEventListener('click', () => {
+          marker.closePopup();
+          openFullDetail(item);
+        });
+        // Leaflet already closes the popup on a tap on the map itself
+        // (closePopupOnClick, on by default); this covers a tap anywhere
+        // ELSE on the screen too — header, chips, tab bar, etc.
+        outsideCloseHandler = (ev) => {
+          if (!popupEl?.contains(ev.target)) marker.closePopup();
+        };
+        document.addEventListener('touchstart', outsideCloseHandler, { passive: true });
+        document.addEventListener('mousedown', outsideCloseHandler);
+      });
+      marker.on('popupclose', () => {
+        if (outsideCloseHandler) {
+          document.removeEventListener('touchstart', outsideCloseHandler);
+          document.removeEventListener('mousedown', outsideCloseHandler);
+          outsideCloseHandler = null;
+        }
+      });
+    }
+
     clusterGroup.addLayer(marker);
     markerByItemId.set(item.id, marker);
   });
@@ -129,6 +179,14 @@ function renderMarkers() {
     countEl.textContent = missing > 0
       ? `${geocoded.length} מקומות על המפה · ${missing} ללא מיקום מדויק (ראו ברשימה)`
       : `${geocoded.length} מקומות על המפה`;
+  }
+
+  // A text/number search narrows results but the map view itself never moved,
+  // so a match outside the current viewport looked like "nothing happened".
+  // Pan/zoom to fit whatever's left whenever a search is active.
+  if (store.filters.search && geocoded.length > 0) {
+    const bounds = L.latLngBounds(geocoded.map((it) => [it.lat, it.lng]));
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
   }
 }
 

@@ -2,6 +2,7 @@ import { supabase, supabaseReady } from './supabase-client.js';
 import { CATEGORIES, categoryMeta, SOURCE_META } from './categories.js';
 import { haversineKm } from './utils.js';
 import { rowToItem, SOURCE_ORDER } from './data.js';
+import { loadSharedState, saveSharedState } from './shared-picks.js';
 
 // Matches the taxonomies documented for each dataset — see README in the original handoff.
 const SOURCE_CATEGORIES = {
@@ -13,7 +14,7 @@ const SOURCE_CATEGORIES = {
 
 const META_FIELDS = {
   trail: [
-    { key: 'difficulty', label: 'רמת קושי', type: 'select', options: [['Easy', 'קלה'], ['Moderate', 'בינונית']] },
+    { key: 'difficulty', label: 'רמת קושי', type: 'select', options: [['Easy', 'קלה'], ['Moderate', 'בינונית'], ['Hard', 'קשה']] },
     { key: 'walk_hours', label: 'שעות הליכה', type: 'number', step: '0.5' },
     { key: 'rating', label: 'דירוג (אופציונלי)', type: 'number', step: '0.1' },
     { key: 'rating_count', label: 'מספר מדרגים (אופציונלי)', type: 'number' },
@@ -40,7 +41,25 @@ const DEFAULT_PIN = '4718';
 const getStoredPin = () => localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_PIN;
 const isPinUnlocked = () => sessionStorage.getItem(PIN_SESSION_KEY) === '1';
 
+// "Keep both, not actually a duplicate" — dismissed pairs persist locally so
+// the scan doesn't keep re-flagging the same confirmed-fine pair every time.
+const DISMISSED_DUPES_KEY = 'cordon_admin_dismissed_dupes';
+const pairKey = (id1, id2) => [id1, id2].sort().join('|');
+function getDismissedPairs() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(DISMISSED_DUPES_KEY) || '[]'));
+  } catch {
+    return new Set();
+  }
+}
+function dismissPair(id1, id2) {
+  const set = getDismissedPairs();
+  set.add(pairKey(id1, id2));
+  localStorage.setItem(DISMISSED_DUPES_KEY, JSON.stringify([...set]));
+}
+
 let items = []; // all loaded rows, normalized + numbered
+let sharedState = { favorites: [], itinerary: { days: [] } }; // admin-curated picks, kept in sync with shared_state table
 let activeAdminSource = 'trail';
 let editingId = null;
 let formMap = null;
@@ -94,6 +113,114 @@ function findDuplicates(candidate, excludeId) {
   });
 }
 
+// Full pairwise scan across the whole existing dataset — unlike findDuplicates()
+// above (which only checks a new candidate against what already exists), this
+// catches duplicates that were already sitting in the data (e.g. from the
+// original import) or that slipped through the add-time check for any reason.
+function scanAllDuplicates() {
+  const dismissed = getDismissedPairs();
+  const seen = new Set();
+  const groups = [];
+  for (let i = 0; i < items.length; i++) {
+    const a = items[i];
+    if (seen.has(a.id)) continue;
+    const group = [a];
+    for (let j = i + 1; j < items.length; j++) {
+      const b = items[j];
+      if (b.source !== a.source || seen.has(b.id)) continue;
+      if (dismissed.has(pairKey(a.id, b.id))) continue;
+      const nameHit = tokenOverlapRatio(a.name, b.name) > 0.6;
+      const geoHit = a.geocoded && b.geocoded && haversineKm(a.lat, a.lng, b.lat, b.lng) < 0.15;
+      if (nameHit || geoHit) {
+        group.push(b);
+        seen.add(b.id);
+      }
+    }
+    if (group.length > 1) {
+      seen.add(a.id);
+      groups.push(group);
+    }
+  }
+  return groups;
+}
+
+function matchReasonText(a, b) {
+  const parts = [];
+  const nameSim = tokenOverlapRatio(a.name, b.name);
+  if (nameSim > 0.6) parts.push(`שם דומה (${Math.round(nameSim * 100)}%)`);
+  if (a.geocoded && b.geocoded) {
+    const distM = Math.round(haversineKm(a.lat, a.lng, b.lat, b.lng) * 1000);
+    if (distM < 150) parts.push(distM === 0 ? 'אותן קואורדינטות בדיוק' : `במרחק ${distM} מ' זה מזה`);
+  }
+  return parts.join(' + ') || 'התאמה';
+}
+
+function itemRowHtml(it, extraLine) {
+  return `
+    <div class="dupe-item" data-id="${it.id}">
+      <div class="dupe-item-info">
+        <b>#${it.number} ${it.name}</b>
+        <span>${SOURCE_META[it.source].label} · ${categoryMeta(it.category).label} · ${it.geocoded ? `${it.lat.toFixed(5)}, ${it.lng.toFixed(5)}` : 'ללא מיקום'}</span>
+        ${extraLine ? `<span class="dupe-match-reason">↔ ${extraLine}</span>` : ''}
+      </div>
+      <button class="btn btn-sm btn-danger-outline" data-del="${it.id}" type="button">מחיקה</button>
+    </div>`;
+}
+
+function renderDupesResults() {
+  const groups = scanAllDuplicates();
+  const wrap = el('admin-dupes-results');
+  if (groups.length === 0) {
+    wrap.innerHTML = '<p class="empty-state">לא נמצאו כפילויות חשודות.</p>';
+    return;
+  }
+  wrap.innerHTML = groups
+    .map((group, gi) => {
+      const [anchor, ...rest] = group;
+      const anchorRow = itemRowHtml(anchor, rest.length === 1 ? `זהה ל-#${rest[0].number} — ${matchReasonText(anchor, rest[0])}` : `דומה ל-${rest.length} רשומות נוספות למטה`);
+      const restRows = rest.map((it) => itemRowHtml(it, `זהה ל-#${anchor.number} ${anchor.name} — ${matchReasonText(anchor, it)}`)).join('');
+      return `
+        <div class="dupe-group" data-group="${gi}">
+          <div class="dupe-group-header">
+            <div class="dupe-group-reason">קבוצה ${gi + 1} — ${group.length} רשומות תואמות</div>
+            <button type="button" class="btn btn-sm btn-outline" data-keep-group="${gi}">השאר את כולם — זו לא כפילות</button>
+          </div>
+          ${anchorRow}${restRows}
+        </div>`;
+    })
+    .join('');
+
+  wrap.querySelectorAll('[data-keep-group]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const group = groups[Number(btn.dataset.keepGroup)];
+      const [anchor, ...rest] = group;
+      rest.forEach((it) => dismissPair(anchor.id, it.id));
+      renderDupesResults();
+    });
+  });
+
+  wrap.querySelectorAll('[data-del]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.del;
+      const item = items.find((it) => it.id === id);
+      if (!confirm(`למחוק את "${item.name}"? הפעולה בלתי הפיכה.`)) return;
+      const { data, error } = await supabase.from('places').delete().eq('id', id).select();
+      if (error) {
+        alert('מחיקה נכשלה: ' + error.message);
+        return;
+      }
+      if (!data || data.length === 0) {
+        alert('המחיקה לא בוצעה — כנראה שההתחברות שלך לא תקפה. נסו להתנתק ולהתחבר מחדש.');
+        return;
+      }
+      await loadItems();
+      renderSourceTabs();
+      renderTable();
+      renderDupesResults();
+    });
+  });
+}
+
 // ---------- pin gate (quick-access convenience layer, not real security) ----------
 
 function initPinGate() {
@@ -143,7 +270,7 @@ function initPinGate() {
 // ---------- auth ----------
 
 function showPanel(name) {
-  ['admin-not-configured', 'admin-login-panel', 'admin-main'].forEach((id) => {
+  ['admin-not-configured', 'admin-login-panel', 'admin-main', 'admin-dupes-panel'].forEach((id) => {
     el(id).hidden = id !== name;
   });
 }
@@ -186,6 +313,7 @@ async function handleSession(session) {
   el('admin-user-email').textContent = currentUser.email;
   showPanel('admin-main');
   await loadItems();
+  sharedState = await loadSharedState();
   renderSourceTabs();
   renderTable();
 }
@@ -242,9 +370,13 @@ function renderTable() {
 async function deleteItem(id) {
   const item = items.find((it) => it.id === id);
   if (!confirm(`למחוק את "${item.name}"? הפעולה בלתי הפיכה.`)) return;
-  const { error } = await supabase.from('places').delete().eq('id', id);
+  const { data, error } = await supabase.from('places').delete().eq('id', id).select();
   if (error) {
     alert('מחיקה נכשלה: ' + error.message);
+    return;
+  }
+  if (!data || data.length === 0) {
+    alert('המחיקה לא בוצעה — כנראה שההתחברות שלך לא תקפה. נסו להתנתק ולהתחבר מחדש.');
     return;
   }
   await loadItems();
@@ -318,14 +450,25 @@ function setFormMarker(lat, lng) {
   formMap.setView([lat, lng], 13);
 }
 
+async function geocodeAddress(address) {
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address)}&format=json&limit=1`;
+  const res = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('שירות האיתור לא זמין כרגע');
+  const results = await res.json();
+  if (!results.length) throw new Error('לא נמצא מיקום תואם לכתובת הזו');
+  return { lat: Number(results[0].lat), lng: Number(results[0].lon) };
+}
+
 function openForm(id) {
   editingId = id || null;
   const item = id ? items.find((it) => it.id === id) : null;
 
-  el('admin-form-title').textContent = item ? 'עריכת מקום' : 'הוספת מקום';
+  el('admin-form-title').textContent = item ? `עריכת מקום #${item.number}` : 'הוספת מקום';
   el('admin-delete-btn').hidden = !item;
   el('admin-duplicate-warning').hidden = true;
   el('admin-form-error').hidden = true;
+  el('f-address').value = '';
+  el('f-geocode-error').hidden = true;
 
   const source = item?.source || activeAdminSource;
   el('f-source').value = source;
@@ -335,6 +478,7 @@ function openForm(id) {
   el('f-website').value = item?.website || '';
   el('f-lat').value = item?.lat ?? '';
   el('f-lng').value = item?.lng ?? '';
+  el('f-favorite').checked = item ? sharedState.favorites.includes(item.id) : false;
 
   populateCategorySelect(source, item?.category);
   populateMetaFields(source, item?.meta);
@@ -359,6 +503,8 @@ function applyJsonToForm(parsed) {
   }
   if (!parsed.name) throw new Error('שדה "name" חסר');
 
+  el('f-address').value = '';
+  el('f-geocode-error').hidden = true;
   el('f-source').value = parsed.source;
   el('f-name').value = parsed.name || '';
   el('f-desc').value = parsed.desc || '';
@@ -398,10 +544,26 @@ function buildCandidateFromForm() {
   };
 }
 
+async function applyFavoriteToggle(itemId, isFavorite) {
+  const favorites = new Set(sharedState.favorites);
+  if (isFavorite === favorites.has(itemId)) return;
+  if (isFavorite) favorites.add(itemId);
+  else favorites.delete(itemId);
+  const next = { favorites: [...favorites], itinerary: sharedState.itinerary };
+  await saveSharedState(next);
+  sharedState = next;
+}
+
 async function saveCandidate(candidate, duplicateNote) {
   const meta = duplicateNote ? { ...candidate.meta, duplicate_note: duplicateNote } : candidate.meta;
+  const isFavorite = el('f-favorite').checked;
+  const itemId = editingId || `${candidate.source}-${Date.now()}`;
   if (editingId) {
-    const { error } = await supabase
+    // .select() is required to detect a failure mode where RLS blocks the
+    // write (e.g. session expired): Postgres just matches zero rows and
+    // Supabase reports success with an empty array — no error is thrown
+    // unless we explicitly check that a row actually came back.
+    const { data, error } = await supabase
       .from('places')
       .update({
         source: candidate.source,
@@ -414,13 +576,17 @@ async function saveCandidate(candidate, duplicateNote) {
         lng: candidate.lng,
         meta,
       })
-      .eq('id', editingId);
+      .eq('id', editingId)
+      .select();
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error('השמירה לא בוצעה — כנראה שההתחברות שלך לא תקפה. נסו להתנתק ולהתחבר מחדש.');
+    }
   } else {
     const sameSource = items.filter((it) => it.source === candidate.source);
     const nextSeedOrder = sameSource.length ? Math.max(...sameSource.map((it) => it.seed_order ?? 0)) + 1 : 0;
     const { error } = await supabase.from('places').insert({
-      id: `${candidate.source}-${Date.now()}`,
+      id: itemId,
       source: candidate.source,
       name: candidate.name,
       description: candidate.desc,
@@ -434,6 +600,7 @@ async function saveCandidate(candidate, duplicateNote) {
     });
     if (error) throw error;
   }
+  await applyFavoriteToggle(itemId, isFavorite);
   await loadItems();
   renderSourceTabs();
   renderTable();
@@ -445,7 +612,11 @@ function showDuplicateWarning(candidate, matches) {
   box.hidden = false;
   box.innerHTML = `
     <strong>יכול להיות שזה כבר קיים במערכת:</strong>
-    <ul>${matches.map((m) => `<li>#${m.number} — ${m.name}</li>`).join('')}</ul>
+    <ul>${matches
+      .map(
+        (m) => `<li>#${m.number} — ${m.name} <button type="button" class="btn btn-sm btn-danger-outline" data-replace="${m.id}">מחיקת הקיים והחלפה בחדש</button></li>`
+      )
+      .join('')}</ul>
     <div class="admin-duplicate-actions">
       <button type="button" class="btn btn-sm btn-outline" id="dup-cancel-btn">זה אותו מקום — בטל</button>
       <button type="button" class="btn btn-sm btn-primary" id="dup-force-btn">מקום שונה בכל זאת — הוסף עם הערה</button>
@@ -461,12 +632,36 @@ function showDuplicateWarning(candidate, matches) {
       el('admin-form-error').textContent = 'שמירה נכשלה: ' + err.message;
     }
   });
+  box.querySelectorAll('[data-replace]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const oldId = btn.dataset.replace;
+      const oldItem = items.find((it) => it.id === oldId);
+      if (!confirm(`למחוק את "${oldItem?.name}" ולשמור את החדש במקומו? הפעולה בלתי הפיכה.`)) return;
+      try {
+        const { data: delData, error: delError } = await supabase.from('places').delete().eq('id', oldId).select();
+        if (delError) throw delError;
+        if (!delData || delData.length === 0) {
+          throw new Error('המחיקה לא בוצעה — כנראה שההתחברות שלך לא תקפה. נסו להתנתק ולהתחבר מחדש.');
+        }
+        await saveCandidate(candidate, null);
+      } catch (err) {
+        el('admin-form-error').hidden = false;
+        el('admin-form-error').textContent = 'הפעולה נכשלה: ' + err.message;
+      }
+    });
+  });
 }
 
 function initForm() {
   el('admin-add-btn').addEventListener('click', () => openForm(null));
   el('admin-form-close-btn').addEventListener('click', closeForm);
   el('admin-form-backdrop').addEventListener('click', closeForm);
+
+  el('admin-scan-dupes-btn').addEventListener('click', () => {
+    renderDupesResults();
+    showPanel('admin-dupes-panel');
+  });
+  el('dupes-close-btn').addEventListener('click', () => showPanel('admin-main'));
 
   el('json-import-toggle-btn').addEventListener('click', (e) => {
     const box = el('json-import-box');
@@ -497,6 +692,30 @@ function initForm() {
     formMap.getContainer().classList.add('destination-pick-armed');
   });
 
+  el('f-geocode-btn').addEventListener('click', async () => {
+    const address = el('f-address').value.trim();
+    const errEl = el('f-geocode-error');
+    errEl.hidden = true;
+    if (!address) return;
+    const btn = el('f-geocode-btn');
+    btn.disabled = true;
+    btn.textContent = 'מאתר...';
+    try {
+      const { lat, lng } = await geocodeAddress(address);
+      el('f-lat').value = lat;
+      el('f-lng').value = lng;
+      initFormMap();
+      formMap.invalidateSize();
+      setFormMarker(lat, lng);
+    } catch (err) {
+      errEl.hidden = false;
+      errEl.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'איתור מיקום';
+    }
+  });
+
   el('admin-delete-btn').addEventListener('click', () => {
     if (editingId) {
       closeForm();
@@ -509,10 +728,17 @@ function initForm() {
     const candidate = buildCandidateFromForm();
     if (!candidate.name) return;
 
-    const matches = findDuplicates(candidate, editingId);
-    if (matches.length > 0) {
-      showDuplicateWarning(candidate, matches);
-      return;
+    // Only check for duplicates when adding a NEW place — an existing item
+    // being edited may legitimately sit right next to a similarly-named one
+    // (e.g. "Sentier du Plateau de Beauregard" vs "Boucle du Plateau de
+    // Beauregard"), and re-flagging that as a duplicate on every edit just
+    // silently blocked saving instead of showing a clear error.
+    if (!editingId) {
+      const matches = findDuplicates(candidate, editingId);
+      if (matches.length > 0) {
+        showDuplicateWarning(candidate, matches);
+        return;
+      }
     }
     try {
       await saveCandidate(candidate, null);
