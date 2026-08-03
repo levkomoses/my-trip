@@ -190,7 +190,7 @@ a { color: inherit; }
   display: grid; place-items: center; flex: 0 0 auto; cursor: pointer;
 }
 
-.home-nav-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.home-nav-row { display: flex; justify-content: flex-start; margin-top: 8px; }
 .home-nav-btn {
   display: flex; align-items: center; gap: 6px;
   background: #D64550; color: #fff;

@@ -7,7 +7,7 @@ import { loadSharedState, saveSharedState } from './shared-picks.js';
 // Matches the taxonomies documented for each dataset — see README in the original handoff.
 const SOURCE_CATEGORIES = {
   trail: ['lake', 'waterfall', 'summit', 'refuge', 'village', 'pasture', 'trail'],
-  attraction: ['luge', 'waterpark', 'pool', 'lake', 'ropes', 'karting', 'animals', 'culture', 'nature', 'cablecar', 'spa', 'paragliding', 'watersport', 'scooter', 'amusement', 'other'],
+  attraction: ['home', 'luge', 'waterpark', 'pool', 'lake', 'ropes', 'karting', 'animals', 'culture', 'nature', 'cablecar', 'spa', 'paragliding', 'watersport', 'scooter', 'amusement', 'other'],
   viewpoint: ['viewpoint', 'cablecar', 'village', 'canyon', 'lake', 'culture', 'waterfall', 'nature', 'other'],
   shopping: ['supermarket', 'bakery', 'mall'],
 };
